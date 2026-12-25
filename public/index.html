@@ -338,7 +338,7 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 <figure><div class="ph"><img loading="lazy" src="https://burlingtonbrotherhood.com/images/bbh/cleanup498x280.jpg" alt="Young people raking and bagging leaves"></div><h3>Clean-ups</h3><p>Working side by side to care for Burlington’s neighborhoods.</p></figure>
 <figure><div class="ph"><img loading="lazy" src="https://burlingtonbrotherhood.com/images/bbh/bike2.jpg" style="object-position:50% 8%" alt="A smiling boy in a red hat with a new bicycle"></div><h3>Christmas</h3><p>Making the holidays brighter for local children.</p></figure>
 </div></div></section>
-<section class="fest" id="festival"><div class="w two"><div class="ph"><img loading="lazy" src="https://burlingtonbrotherhood.com/images/bbh/bfhf2014l064.jpg" alt="Brotherhood members behind the Black Family Heritage Festival banner in 2014"></div><div><h2>Black Family Heritage Festival</h2><p>Every summer we bring the community together on the riverfront for an uplifting family day. It also helps fund our scholarships and outreach.</p><dl><div><dt>When</dt><dd>Third Saturday in July, every year</dd></div><div><dt>Where</dt><dd>The riverfront promenade, Burlington, NJ</dd></div><div><dt>Take part</dt><dd><a href="mailto:Info@BurlingtonBrotherhood.com?subject=Black%20Family%20Heritage%20Festival">Email us about the festival</a></dd></div></dl></div></div></section>
+<section class="fest" id="festival"><div class="w two"><div class="ph"><img loading="lazy" src="https://burlingtonbrotherhood.com/images/bbh/waterfront.jpg" alt="A person looking out over the river in Burlington"></div><div><h2>Black Family Heritage Festival</h2><p>Every summer we bring the community together on the riverfront for an uplifting family day. It also helps fund our scholarships and outreach.</p><dl><div><dt>When</dt><dd>Third Saturday in July, every year</dd></div><div><dt>Where</dt><dd>The riverfront promenade, Burlington, NJ</dd></div><div><dt>Take part</dt><dd><a href="mailto:Info@BurlingtonBrotherhood.com?subject=Black%20Family%20Heritage%20Festival">Email us about the festival</a></dd></div></dl></div></div></section>
 <section class="story2" id="history"><div class="w"><div class="two"><div><h2>It started over breakfast</h2><p>Four friends noticed they were mostly seeing family and old friends at funerals. They decided to change that.</p></div>
 <ol class="t"><li><b>The first breakfasts</b><p>Chuckie Bright, Larry Hall, Larry Walker and Robert Williams begin meeting once a month at the Wedgewood Restaurant, just to catch up. They invite others, and four becomes 14.</p></li><li><b>2002</b><p>The four found the Burlington Brotherhood to give back to the community.</p></li><li><b>2005</b><p>Members begin visiting faith-based organizations across Burlington to bring families together and find new resources for young people.</p></li><li><b>Today</b><p>We are a 501(c)(3) nonprofit focused on young people ages 12 to 21, especially young men, whatever their social, economic or educational background.</p></li></ol></div>
 <p class="names"><b>Early members:</b> Michael Bowery, Keith Crump, Ric Carpenter, Richard Gross, Gregory Bennett, Demetrius Cope, Neil Hutton, Timothy Royal, Ezell Jackson, George Sills and Horace Knight.</p></div></section>
@@ -482,13 +482,14 @@ const dotTop = (s, i) => {
 
 const storyEl = document.getElementById("story");
 const storyMax = () => storyEl.offsetHeight - window.innerHeight;
-let target = 0, current = 0;
+let target = 0, current = 0, lastTick = performance.now();
 const listeners = new Set();
 const tick = () => {
   requestAnimationFrame(tick);
   const maxScroll = storyMax();
   target = maxScroll > 0 ? Math.min(1, window.scrollY / maxScroll) : 0;
-  current += (target - current) * 0.025;
+  const tn = performance.now(), dt = Math.min(1, (tn - lastTick) / 1000); lastTick = tn;
+  current += (target - current) * (1 - Math.pow(0.975, dt * 60));
   listeners.forEach((fn) => fn(current));
 };
 requestAnimationFrame(tick);
@@ -753,6 +754,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
   let rafId = 0;
   let disposed = false;
   let modelInScene = false;
+  let camScroll = 0;
   let readySent = false;
 
   // 1. Scene — deep black, thin exponential fog
@@ -1089,9 +1091,10 @@ function initScene(THREE, canvas, story, hooks = {}) {
     }
 
     // Camera: a 360° orbit over the whole scroll
-    const phi = currentScroll * Math.PI * 2.0;
-    const y = 0.35 + Math.sin(currentScroll * Math.PI) * 0.8;
-    const radius = 4.2 - Math.sin(currentScroll * Math.PI) * 0.6;
+    camScroll += (currentScroll - camScroll) * (1 - Math.pow(0.975, Math.min(1, deltaTime) * 60));
+    const phi = camScroll * Math.PI * 2.0;
+    const y = 0.35 + Math.sin(camScroll * Math.PI) * 0.8;
+    const radius = 4.2 - Math.sin(camScroll * Math.PI) * 0.6;
 
     const framing = portraitFraming(sizes.width / sizes.height);
     const x = radius * framing.radius * Math.sin(phi);
@@ -1103,7 +1106,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
     const lookAtXOffset = -0.9 * easeFactor * framing.shiftX;
     const targetLookAt = new THREE.Vector3(lookAtXOffset, -0.15 + framing.lookY, 0);
     const targetPos = new THREE.Vector3(x, y, z);
-    camera.position.lerp(targetPos, 0.025);
+    camera.position.copy(targetPos);
 
     camera.lookAt(targetLookAt);
 

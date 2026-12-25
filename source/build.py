@@ -163,6 +163,13 @@ r('new THREE.FogExp2("#000000", 0.01)','new THREE.FogExp2("#0d2f8a", 0.004)')
 r('colors[i * 3 + 1] = 0.4 + Math.random() * 0.15;\n        colors[i * 3 + 2] = 0.05 + Math.random() * 0.1;','colors[i * 3 + 1] = 0.8 + Math.random() * 0.1;\n        colors[i * 3 + 2] = 0.4 + Math.random() * 0.15;')
 r('new THREE.DirectionalLight("#e3f2ff", 10.0)','new THREE.DirectionalLight("#ffb63a", 2.6)')
 
+# Motion runs on elapsed time, not frame count, and the camera always stays on its circle around the keys
+r('  current += (target - current) * 0.025;','  const tn = performance.now(), dt = Math.min(1, (tn - lastTick) / 1000); lastTick = tn;\n  current += (target - current) * (1 - Math.pow(0.975, dt * 60));')
+r('let target = 0, current = 0;','let target = 0, current = 0, lastTick = performance.now();')
+r('    const phi = currentScroll * Math.PI * 2.0;','    camScroll += (currentScroll - camScroll) * (1 - Math.pow(0.975, Math.min(1, deltaTime) * 60));\n    const phi = camScroll * Math.PI * 2.0;')
+r('  let modelInScene = false;','  let modelInScene = false;\n  let camScroll = 0;')
+r('camera.position.lerp(targetPos, 0.025);','camera.position.copy(targetPos);')
+r('Math.sin(currentScroll * Math.PI)','Math.sin(camScroll * Math.PI)',2)
 (HERE.parent/'index.html').write_text(s,encoding='utf-8',newline='\n')
 
 # Online version: leaves out the watermarked festival photos and asks search engines to stay away.
@@ -172,6 +179,8 @@ DRAFT = True
 web=s
 if not FESTIVAL_PHOTOS_OK:
     web,n=re.subn(r'<div class="w gal">.*?</div><p class="w credit">.*?</p>','',web,flags=re.S); assert n==1
+    # the banner photo carries the same photographer's mark, so show the riverfront instead
+    web,n=re.subn(r'bfhf2014l064\.jpg" alt="[^"]*"','waterfront.jpg" alt="A person looking out over the river in Burlington"',web); assert n==1
 if DRAFT:
     assert web.count('<title>')==1
     web=web.replace('<title>','<meta name="robots" content="noindex, nofollow">\n<title>')
