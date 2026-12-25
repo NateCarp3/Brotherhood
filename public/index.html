@@ -1113,7 +1113,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
     // Wide screens: slide the picture sideways so the keys clear each chapter's text
     {
       const near = (c) => { const d = Math.max(0, 1 - Math.abs(currentScroll - c) / 0.17); return d * d * (3 - 2 * d); };
-      const side = (-0.24 * near(0.34) + 0.2 * near(0.62) - 0.2 * Math.max(near(0.94), currentScroll > 0.94 ? 1 : 0)) * (sizes.width >= 1024 ? framing.shiftX : 0);
+      const side = (-0.24 * near(0.34) + (sizes.width >= 1280 ? 0.2 : -0.24) * near(0.62) - 0.2 * Math.max(near(0.94), currentScroll > 0.94 ? 1 : 0)) * (sizes.width >= 1024 ? framing.shiftX : 0);
       camera.setViewOffset(sizes.width, sizes.height, side * sizes.width, 0, sizes.width, sizes.height);
     }
 
