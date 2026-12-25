@@ -1,0 +1,180 @@
+# Rebuilds ../index.html (full draft) and ../public/index.html (online version). Run: python build.py
+import re,base64
+from pathlib import Path
+HERE=Path(__file__).resolve().parent
+def read(n): return (HERE/n).read_text(encoding='utf-8')
+s=read('laocoon-template.html')
+def r(a,b,n=1):
+    global s
+    assert s.count(a)>=1 and (n==0 or s.count(a)==n),(a[:70],s.count(a)); s=s.replace(a,b)
+def cut(a,b,new):
+    global s
+    i=s.index(a); j=s.index(b,i); s=s[:i]+new+s[j:]
+FINISH='gold'  # or 'steel': the footer's 3D logo
+LOGOS=HERE.parent/'logo'
+def uri(p,m): return f'data:{m};base64,'+base64.b64encode((LOGOS/p).read_bytes()).decode()
+mark=uri('bbh-keys-black.svg','image/svg+xml')
+logo=uri(f'bbh-logo-3d-{FINISH}-for-light-bg.webp','image/webp')
+P='https://burlingtonbrotherhood.com/images/bbh/'
+D='Burlington Brotherhood Inc. is a 501(c)(3) nonprofit serving young people in Burlington, New Jersey through college, community and culture.'
+s=re.sub(r'<title>.*?</title>','<title>Burlington Brotherhood</title>',s,count=1)
+s=re.sub(r'<meta name="description" content=".*?">',f'<meta name="description" content="{D}">',s,count=1)
+cut('<!--\n  LAOCO','<link rel="preconnect"','<!-- Built on the GetLayers template "Laocoön" (portable HTML). The horse is replaced by a key ring modelled in code; the scene, orbit, shader and chapter motion are the template\'s. -->\n')
+cut('<script>\n  /* Visible failure','<script type="importmap">','')
+# chrome
+r('html,body{-ms-overflow-style:none;scrollbar-width:none}\n::-webkit-scrollbar{display:none;width:0}\n*{user-select:none;-webkit-user-select:none}\n','')
+r('.hdr-link{position:relative;font-size:10px;font-weight:500;letter-spacing:2px;','.hdr-link{position:relative;font-size:14px;font-weight:400;letter-spacing:.4px;')
+r("text-transform:uppercase;text-decoration:none}\n.hdr-link::after","text-decoration:none}\n.hdr-link::after")
+r('padding:10px 24px;font-size:10px;font-weight:600;letter-spacing:1px;color:var(--ink-inverse);text-transform:uppercase;','padding:11px 22px;font-size:14px;font-weight:600;letter-spacing:.2px;color:var(--ink-inverse);')
+r('.hdr-brand{font-size:14px;font-weight:600;letter-spacing:5px;text-transform:uppercase}','.hdr-brand{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;letter-spacing:.3px}.hdr-brand img{height:46px;width:auto}')
+r('.copy{font-size:15px;line-height:1.6;font-weight:300;letter-spacing:0.5px;','.copy{font-size:16px;line-height:1.6;font-weight:300;letter-spacing:.2px;')
+r('.copy{font-size:16px;line-height:1.7}','.copy{font-size:18px;line-height:1.6}')
+r('font-size:10px;font-weight:600;letter-spacing:1px;color:var(--ink-inverse);text-transform:uppercase}','font-size:16px;font-weight:600;color:var(--ink-inverse)}')
+r('.hdr{pointer-events:auto;z-index:20;display:flex;height:70px;width:100%;','.hdr{pointer-events:auto;position:fixed;top:0;left:0;z-index:40;display:flex;height:70px;width:100%;padding:0 24px;transition:background .4s;')
+r('.hdr{height:auto;padding:20px 0}','.hdr{padding:0 60px}')
+r('  #stage{padding-left:48px;padding-right:48px}','  #stage,.hdr{padding-left:48px;padding-right:48px}')
+after_css=read('after.css')
+i=s.index('</style>'); s=s[:i]+after_css+s[i:]
+# header out of stage
+i=s.index('    <header class="hdr">'); j=s.index('</header>',i)+9; s=s[:i]+s[j:]
+hdr=f'''  <header class="hdr" id="hdr">
+    <a href="#top" class="hdr-brand ir" data-beat="380"><img src="{mark}" alt=""><span>Burlington Brotherhood</span></a>
+    <nav class="hdr-nav ir" data-beat="470" aria-label="Main">
+      <a class="hdr-link" href="#slide-2" data-story="1">College</a><a class="hdr-link" href="#slide-3" data-story="2">Community</a><a class="hdr-link" href="#slide-4" data-story="3">Culture</a><a class="hdr-link" href="#work" data-to>What we do</a><a class="hdr-link" href="#join" data-to>Get involved</a>
+    </nav>
+    <div class="hdr-right ir" data-beat="560"><a href="#give" data-to class="hdr-contact">Donate</a>
+      <button type="button" class="mm-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Open menu"><span class="mm-bars"><span class="mm-bar t"></span><span class="mm-bar b"></span></span></button></div>
+  </header>
+'''
+r('  <!-- ======================================================== STAGE -->\n',hdr)
+r('<span class="sr-only">Loading the statue</span>','<span class="sr-only">Loading</span>')
+r('<p class="ld-brand">Laocoön</p>','<p class="ld-brand">Burlington Brotherhood</p>')
+r('font-size:clamp(44px,6vw,80px);line-height:1;letter-spacing:0.04em','font-size:clamp(30px,5vw,64px);line-height:1;letter-spacing:0.02em')
+r('font-size:10px;font-weight:400;letter-spacing:2px','font-size:14px;font-weight:400;letter-spacing:1px',0)
+cut('    <main>','    </main>',f'''    <main>
+      <section id="slide-1" class="slide s-full">
+        <h1 id="s1-title" class="title gl-l" aria-label="Burlington Brotherhood" data-lines="Burlington|Brotherhood"></h1>
+        <div class="s1-row">
+          <p id="s1-p1" class="copy mw-copy col">Neighbors helping young people in Burlington, New Jersey find their potential and build a full, healthy, informed life.</p>
+          <p id="s1-p2" class="copy mw-copy col short-hide">Since 2002 we have carried three keys: college, community and culture. Scroll to see what each one opens.</p>
+        </div>
+      </section>
+      <figure id="slide-2-img"><div class="img-wrap"><img alt="A man in a suit speaking with a group of boys" decoding="async" src="{P}summit.jpg"></div></figure>
+      <section id="slide-2" class="slide s-full">
+        <h2 id="s2-title" class="title gl-l" aria-label="College" data-lines="College"></h2>
+        <p id="s2-copy" class="copy gl-l mw-copy s2-copy mw-lg col">A college education opens doors that would otherwise stay closed. Our scholarship program helps young people walk through them.</p>
+      </section>
+      <section id="slide-3" class="slide s-inset col">
+        <h2 class="title nowrap" aria-label="Community" data-lines="Community"></h2>
+        <p class="copy mw-copy mw-lg mw-none">Our support network, our pool of inspiration, and our chance to serve and encourage one another.</p>
+      </section>
+      <section id="slide-4" class="slide s-inset">
+        <h2 class="title" aria-label="Culture" data-lines="Culture"></h2>
+        <p class="copy mw-copy mw-lg mw-none">Culture shapes our values, our hopes and the way we see the world. Every summer we celebrate it together on the riverfront.</p>
+      </section>
+''')
+r('<canvas id="webgl" aria-hidden="true"></canvas>\n</div>','<canvas id="webgl" aria-hidden="true"></canvas>\n</div>\n'+read('after.html').replace('IMG/',P).replace('LOGO',logo))
+r('<div id="story">','<div id="story"><span id="top"></span>')
+# phone menu
+cut('  <ol class="mp-list">','</nav>\n\n<script>','''  <ol class="mp-list">
+    <li class="mp-item"><a class="mp-link" href="#slide-2" data-chapter="1"><span class="mp-label">College</span></a></li>
+    <li class="mp-item"><a class="mp-link" href="#slide-3" data-chapter="2"><span class="mp-label">Community</span></a></li>
+    <li class="mp-item"><a class="mp-link" href="#slide-4" data-chapter="3"><span class="mp-label">Culture</span></a></li>
+    <li class="mp-item"><a class="mp-link" href="#work" data-sec><span class="mp-label">What we do</span></a></li>
+    <li class="mp-item"><a class="mp-link" href="#join" data-sec><span class="mp-label">Get involved</span></a></li>
+  </ol>
+  <div class="mp-item mp-contact-wrap"><a href="#give" data-sec class="mp-contact">Donate</a></div>
+''')
+r('clamp(44px,13vw,64px)','clamp(38px,11vw,56px)')
+r('padding-left:40px}\n.mp-contact{','padding-left:0}\n.mp-contact{')
+s=s.replace('Open chapters','Open menu').replace('Close chapters','Close menu')
+# replaces the statue preloader: if the CDN scripts never run, show the page anyway
+cut('<script>\n/* ============================================================ the statue','<script type="module">','''<script>
+setTimeout(function(){ if(window.lenis) return; var l=document.getElementById("loader"); if(l) l.remove();
+  document.querySelectorAll(".ir").forEach(function(e){e.classList.add("on")});
+  document.getElementById("s1-title").textContent="Burlington Brotherhood";
+  document.querySelectorAll("#slide-1 .copy").forEach(function(e){e.classList.add("on")});
+  document.getElementById("story").style.minHeight="100vh"; },9000);
+</script>
+
+''')
+cut('const ASSET_BASE_URL','/* ====','')
+# story progress is measured over the story wrapper, not the whole page
+r('  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;\n  target = maxScroll > 0 ? window.scrollY / maxScroll : 0;','  const maxScroll = storyMax();\n  target = maxScroll > 0 ? Math.min(1, window.scrollY / maxScroll) : 0;')
+r('  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;','  const maxScroll = storyMax();')
+r('let target = 0, current = 0;','const storyEl = document.getElementById("story");\nconst storyMax = () => storyEl.offsetHeight - window.innerHeight;\nlet target = 0, current = 0;')
+r('/* ============================================================ the intro: loader','''const goTo = (hash) => lenis.scrollTo(hash, { offset: -70, duration: 1.6 });
+document.querySelectorAll("[data-to]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); goTo(a.getAttribute("href")); }));
+document.querySelector('.hdr-brand').addEventListener("click", (e) => { e.preventDefault(); lenis.scrollTo(0, { duration: 1.6 }); });
+const hdrEl = document.getElementById("hdr");
+listeners.add(() => hdrEl.classList.toggle("solid", window.scrollY > storyMax() + window.innerHeight - 90));
+
+/* ============================================================ the intro: loader''')
+r('  panel.querySelectorAll("[data-chapter]")','''  panel.querySelectorAll("[data-sec]").forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault(); setOpen(false); setTimeout(() => goTo(a.getAttribute("href")), 80);
+  }));
+  panel.querySelectorAll("[data-chapter]")''')
+cut('const sceneFail = (err)','const nextTask','const sceneFail = (err) => { console.error("3D scene unavailable", err); loader.setSceneReady(); };\n\n')
+r('function initLaocoon(THREE, GLTFLoader, DRACOLoader, canvas,','function initScene(THREE, canvas,')
+r('initLaocoon(THREE, GLTFLoader, DRACOLoader, document','initScene(THREE, document')
+r('    import("three/examples/jsm/loaders/GLTFLoader.js"),\n    import("three/examples/jsm/loaders/DRACOLoader.js"),\n','')
+r('([THREE, { GLTFLoader }, { DRACOLoader }])','([THREE])')
+r('let gltfModel, modelPivot, mixer;','let modelPivot;\n  const keys = [];')
+r('    if (mixer) {\n      mixer.update(deltaTime);\n    }\n\n','')
+r('  loadModel();\n','  buildKeys();\n')
+cut('  // The bronze horse','  // The statue joins',read('keys.js')+'\n')
+r('    timer.update(timestamp);\n','    timer.update(timestamp);\n    if (readySent && window.scrollY > storyMax() + window.innerHeight) return; // story is off screen\n')
+r('    // Sparks: rise, sway','''    // Keys sway on the ring, more while scrolling; the chapter's key warms up
+    {
+      const time = timer.getElapsed();
+      const v = Math.min(1, Math.abs(targetScroll - currentScroll) * 5);
+      const chapter = Math.round(currentScroll * 3) - 1;
+      keys.forEach((k, i) => {
+        const sway = reduced() ? 0 : Math.sin(time * 0.9 + i * 1.7) * (0.025 + v * 0.09);
+        k.group.rotation.z = k.z + sway;
+        k.group.rotation.x = k.x + sway * 0.6;
+        k.mat.emissiveIntensity += ((i === chapter ? 0.05 : 0) - k.mat.emissiveIntensity) * 0.05;
+      });
+    }
+
+    // Sparks: rise, sway''')
+r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
+
+    // Wide screens: slide the picture sideways so the keys clear each chapter's text
+    {
+      const near = (c) => { const d = Math.max(0, 1 - Math.abs(currentScroll - c) / 0.17); return d * d * (3 - 2 * d); };
+      const side = (-0.24 * near(0.34) + 0.2 * near(0.62) - 0.2 * Math.max(near(0.94), currentScroll > 0.94 ? 1 : 0)) * (sizes.width >= 1024 ? framing.shiftX : 0);
+      camera.setViewOffset(sizes.width, sizes.height, side * sizes.width, 0, sizes.width, sizes.height);
+    }
+''')
+
+# ---- palette: royal blue and white, gold keys
+r('--stage:#000000','--stage:#0d2f8a'); r('--cream:#fff6ed','--cream:#ffffff'); r('--copy-ink:#d1d5db','--copy-ink:#eaf0ff')
+r('content="#000000"','content="#ffffff"')
+s=re.sub(r'rgba\(0,0,0,(0\.85|0\.55|0)\)',r'rgba(9,32,104,\1)',s)
+def vec(n,v):
+    global s
+    s,k=re.subn(r'(vec3 '+n+r'\s*= )vec3\([^)]*\)',r'\1vec3('+v+')',s); assert k==1,n
+vec('c0_shadow','0.035, 0.125, 0.42'); vec('c0_wave1','0.085, 0.27, 0.72'); vec('c0_wave2','0.055, 0.19, 0.57'); vec('c0_crest','0.45, 0.42, 0.34')
+vec('c1_shadow','0.025, 0.10, 0.36'); vec('c1_wave1','0.10, 0.33, 0.80'); vec('c1_wave2','0.05, 0.20, 0.60'); vec('c1_crest','0.45, 0.41, 0.32')
+# white folds stay bright up top and settle toward the text
+r('color += colCrest * crest * 1.4;','color += colCrest * crest * 1.4 * mix(0.12, 1.0, smoothstep(-0.12, 0.38, uv.y));')
+r('new THREE.FogExp2("#000000", 0.01)','new THREE.FogExp2("#0d2f8a", 0.004)')
+r('colors[i * 3 + 1] = 0.4 + Math.random() * 0.15;\n        colors[i * 3 + 2] = 0.05 + Math.random() * 0.1;','colors[i * 3 + 1] = 0.8 + Math.random() * 0.1;\n        colors[i * 3 + 2] = 0.4 + Math.random() * 0.15;')
+r('new THREE.DirectionalLight("#e3f2ff", 10.0)','new THREE.DirectionalLight("#ffb63a", 2.6)')
+
+(HERE.parent/'index.html').write_text(s,encoding='utf-8',newline='\n')
+
+# Online version: leaves out the watermarked festival photos and asks search engines to stay away.
+# After the photographer gives permission set FESTIVAL_PHOTOS_OK = True. At launch set DRAFT = False.
+FESTIVAL_PHOTOS_OK = False
+DRAFT = True
+web=s
+if not FESTIVAL_PHOTOS_OK:
+    web,n=re.subn(r'<div class="w gal">.*?</div><p class="w credit">.*?</p>','',web,flags=re.S); assert n==1
+if DRAFT:
+    assert web.count('<title>')==1
+    web=web.replace('<title>','<meta name="robots" content="noindex, nofollow">\n<title>')
+(HERE.parent/'public').mkdir(exist_ok=True)
+(HERE.parent/'public'/'index.html').write_text(web,encoding='utf-8',newline='\n')
+print('Wrote index.html and public/index.html')

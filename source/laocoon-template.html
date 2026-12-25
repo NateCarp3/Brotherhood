@@ -1,0 +1,1287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>Laocoön — The statue in bronze, marble and liquid metal</title>
+<meta name="description" content="A sculpture frozen at the peak of human suffering and heroic struggle. Laocoön and his sons, bound by ruthless fate, reborn in radiant digital matter.">
+<!--
+  LAOCOÖN — portable single-file port of the getlayers-projects/laocoon Next.js project.
+
+  A fixed black stage over one WebGL scene (three.js r0.184.0 + its GLTFLoader / DRACOLoader, plain
+  ES modules from unpkg): a Draco-compressed bronze horse under a chiaroscuro rig, 450 forge sparks
+  and the bronze-to-sapphire liquid-metal background shader, the camera flying a 360° orbit over a
+  900vh scroll smoothed by Lenis 1.3.26. Over it: the loader, the staggered entrance, four chapters
+  whose titles rise letter by letter, the marble image mask, the cinematic grid with drifting dots
+  and the four-dash progress, the double-ring cursor, and the phone chapter menu.
+
+  The scene module (src/lib/scene/laocoon.ts) is ported line for line and its shaders are copied
+  verbatim. Every constant is a literal. React, zustand, react-spring, next/image, next/font, the
+  router and the cookie banner are gone: react-spring's duration springs become CSS transitions with
+  the project's exact cubic-bezier curves (a retarget starts from the current value with the full
+  duration, as a duration spring does), and the four things that need a live value — the loader
+  fill + percentage, the loader content and veil (easings.easeInOutCubic / easeInOutSine, exact
+  functions), and the menu trail — run on a small inline tween.
+
+  Assets (D-021): the statue and the marble image are fetched from
+  https://storage.getlayers.ai/assets/laocoon-59f84455c6/ — never inlined. A failed load raises a
+  visible banner. The Draco decoder is three r0.184.0's own build from unpkg (byte-identical to the
+  project's public/draco/ copy).
+
+  Stated deviations (D-026), none visible:
+  - The robot/bot form (a still in place of WebGL), the served-HTML plumbing and the cookie consent
+    banner are framework plumbing and are gone.
+  - The marble image is served as the original PNG instead of next/image's resized WebP.
+  - Fonts come from Google Fonts (Italiana 400, Outfit 300/400/600 — the same static cuts
+    next/font self-hosts), not self-hosted.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<script>
+  /* Visible failure for a missing asset (D-021). Defined first so the <img onerror> below reports
+     even if it fires before the module has run. */
+  window.__laocoonAssetFail = function (url, why) {
+    if (window.console) console.error("[laocoon] asset failed to load:", url, why || "");
+    if (document.getElementById("laocoon-asset-banner")) return;
+    var show = function () {
+      var b = document.createElement("div");
+      b.id = "laocoon-asset-banner";
+      b.setAttribute("role", "alert");
+      b.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:10000;padding:.75rem 1rem;" +
+        "font:500 13px/1.4 ui-monospace,monospace;background:#b3261e;color:#fff;text-align:center";
+      b.textContent = "Laocoön assets failed to load — " + url + " (" + (why || "network error") + "). " +
+        "If this template is not published yet: node tools/sync-r2.mjs assets assets/laocoon-59f84455c6";
+      document.body.appendChild(b);
+    };
+    if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+  };
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.184.0/build/three.module.js",
+    "three/examples/jsm/": "https://unpkg.com/three@0.184.0/examples/jsm/",
+    "lenis": "https://unpkg.com/lenis@1.3.26/dist/lenis.mjs"
+  }
+}
+</script>
+<style>
+/* ============================================================ reset (Tailwind v4 preflight, the parts in play) */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:0 solid}
+html{font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;tab-size:4;-webkit-tap-highlight-color:transparent}
+h1,h2{font-size:inherit;font-weight:inherit}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:inherit}
+ol{list-style:none}
+button{font:inherit;letter-spacing:inherit;color:inherit;border-radius:0;background-color:transparent;opacity:1}
+
+/* ============================================================ page (globals.css) */
+:root{
+  --stage:#000000; --ink:#ffffff; --ink-inverse:#000000; --ink-70:rgba(255,255,255,0.7);
+  --cream:#fff6ed; --copy-ink:#d1d5db; --button-hover:#f0f0f0;
+  --line:rgba(255,255,255,0.12); --dash:rgba(255,255,255,0.15); --nav-dot:rgba(255,255,255,0.2); --dot:rgba(255,255,255,0.35);
+  --shadow-dot:0 0 4px rgba(255,255,255,0.15);
+  --ease-quart:cubic-bezier(0.25,1,0.5,1);   /* EASE_OUT_QUART — letters, copy */
+  --ease-expo:cubic-bezier(0.16,1,0.3,1);    /* EASE_OUT_EXPO — mask, intro, strokes, menu */
+  --ease-css:cubic-bezier(0.25,0.1,0.25,1);  /* EASE_CSS — image fade, Contact hover */
+  --font-display:"Italiana",serif;
+  --font-sans:"Outfit",sans-serif;
+}
+body{background:var(--stage);color:var(--ink);font-family:var(--font-sans);overflow-x:hidden;line-height:normal}
+html,body{-ms-overflow-style:none;scrollbar-width:none}
+::-webkit-scrollbar{display:none;width:0}
+*{user-select:none;-webkit-user-select:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+
+/* Reduced motion: react-spring's skipAnimation — every spring jumps to its end state. */
+html.rm *,html.rm *::before,html.rm *::after{transition-duration:0s!important;transition-delay:0s!important}
+
+#story{min-height:900vh}
+
+/* ============================================================ loader */
+#loader{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:var(--stage)}
+#loader.leaving{pointer-events:none}
+#loader-content{display:flex;flex-direction:column;align-items:center;opacity:0;transform:translate3d(0,8px,0)}
+.ld-brand{font-family:var(--font-display);font-size:clamp(44px,6vw,80px);line-height:1;letter-spacing:0.04em;color:var(--cream)}
+.ld-track{position:relative;margin-top:32px;display:block;height:1px;width:180px;background:var(--line)}
+.ld-fill{position:absolute;top:0;left:0;display:block;height:100%;width:0%;background:var(--cream)}
+.ld-dot{position:absolute;top:50%;left:0%;display:block;width:6px;height:6px;translate:-50% -50%;border-radius:9999px;background:var(--cream);box-shadow:var(--shadow-dot)}
+.ld-pct{margin-top:20px;font-size:10px;font-weight:400;letter-spacing:2px;color:var(--copy-ink);font-variant-numeric:tabular-nums}
+
+/* ============================================================ cursor (fine pointers only) */
+#cursor{display:none}
+@media (hover:hover) and (pointer:fine){#cursor{display:block}}
+.cur{pointer-events:none;position:fixed;top:0;left:0;translate:-50% -50%;border-radius:9999px;opacity:0;transition:opacity 600ms linear}
+.cur.on{opacity:1}
+.cur-inner{z-index:9999;width:6px;height:6px;border:2px solid var(--ink)}
+.cur-outer{z-index:9998;width:40px;height:40px;border:1.5px solid var(--ink-70)}
+
+/* ============================================================ intro reveal (one beat each) */
+.ir{opacity:0;transform:translate3d(0,-10px,0);transition:opacity 1100ms var(--ease-expo),transform 1100ms var(--ease-expo)}
+.ir.y0{transform:translate3d(0,0,0)}
+.ir.on{opacity:1;transform:translate3d(0,0,0)}
+
+/* ============================================================ stage */
+#stage{pointer-events:none;position:fixed;top:0;left:0;z-index:10;display:flex;flex-direction:column;justify-content:space-between;width:100%;height:100%;padding:0 24px 40px}
+.scrim-top{position:absolute;left:0;right:0;top:0;height:70px;background:linear-gradient(to bottom,rgba(0,0,0,0.55) 0%,rgba(0,0,0,0) 100%)}
+.scrim-bottom{position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(to top,rgba(0,0,0,0.85) 0%,rgba(0,0,0,0.55) 45%,rgba(0,0,0,0) 100%)}
+
+.hdr{pointer-events:auto;z-index:20;display:flex;height:70px;width:100%;align-items:center;justify-content:space-between}
+.hdr-brand{font-size:14px;font-weight:600;letter-spacing:5px;text-transform:uppercase}
+.hdr-nav{display:none;align-items:center;gap:24px}
+.hdr-navdot{width:3px;height:3px;border-radius:9999px;background:var(--nav-dot)}
+.hdr-link{position:relative;font-size:10px;font-weight:500;letter-spacing:2px;color:var(--ink);text-transform:uppercase;text-decoration:none}
+.hdr-link::after{content:"";position:absolute;left:-8px;right:-8px;top:-16px;bottom:-16px}
+.hdr-right{display:flex;align-items:center;gap:12px}
+.hdr-contact{position:relative;display:none;align-items:center;gap:8px;border-radius:20px;background:var(--ink);padding:10px 24px;font-size:10px;font-weight:600;letter-spacing:1px;color:var(--ink-inverse);text-transform:uppercase;text-decoration:none;transition-property:scale,background-color;transition-duration:300ms;transition-timing-function:var(--ease-css)}
+.hdr-contact::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}
+@media (hover:hover){.hdr-contact:hover{scale:1.05;background:var(--button-hover)}}
+.pill-dot{display:inline-block;width:6px;height:6px;border-radius:9999px;border:1px solid var(--ink-inverse);background:transparent}
+
+/* the menu toggle (header + panel copy) */
+.mm-btn{position:relative;display:flex;width:44px;height:44px;align-items:center;justify-content:center;cursor:default}
+.mm-bars{position:relative;display:block;height:8px;width:24px}
+.mm-bar{position:absolute;left:0;display:block;height:1px;width:100%;background:var(--ink);transform:translate3d(0,0,0) rotate(0deg);transition:transform 700ms var(--ease-expo)}
+.mm-bar.t{top:0}
+.mm-bar.b{bottom:0}
+.mm-open .mm-bar.t{transform:translate3d(0,3.5px,0) rotate(45deg)}
+.mm-open .mm-bar.b{transform:translate3d(0,-3.5px,0) rotate(-45deg)}
+
+/* ============================================================ the four chapters */
+main{display:contents}
+.slide{pointer-events:none;position:absolute;bottom:calc(48px + env(safe-area-inset-bottom))}
+.s-full{left:0;width:100%}
+.s-inset{left:24px;right:24px}
+.title{margin-bottom:12px;font-family:var(--font-display);font-size:clamp(36px,min(8vw + 14px,9vh),96px);line-height:1;font-weight:400;letter-spacing:2px;color:var(--cream)}
+.title .ch{display:inline-block;opacity:0;transform:translate3d(0,50px,0);transition:opacity 800ms var(--ease-quart),transform 800ms var(--ease-quart),filter 800ms var(--ease-quart)}
+.title.played .ch{filter:blur(12px)}
+.title.on .ch{opacity:1;transform:translate3d(0,0,0);filter:blur(0px)}
+.title.notrans .ch{transition:none!important}
+.nowrap{white-space:nowrap}
+.copy{font-size:15px;line-height:1.6;font-weight:300;letter-spacing:0.5px;color:var(--copy-ink);opacity:0;transform:translate3d(0,30px,0);transition:opacity 800ms var(--ease-quart) 400ms,transform 800ms var(--ease-quart) 400ms}
+.copy.on{opacity:1;transform:translate3d(0,0,0)}
+.gl-l{margin-left:24px}
+.mw-copy{max-width:540px}
+
+.s1-row{position:relative;display:flex;flex-direction:column;gap:12px;width:100%;padding:0 24px}
+.s2-copy{padding-right:24px}
+
+#slide-2-img{pointer-events:none;position:fixed;top:90px;left:24px;z-index:2;aspect-ratio:1/1;width:min(38vw,30vh);overflow:hidden;clip-path:inset(0 0 100% 0);opacity:0;transition:clip-path 1800ms var(--ease-expo),opacity 800ms var(--ease-css)}
+#slide-2-img.on{clip-path:inset(0 0 0% 0);opacity:1}
+.img-wrap{position:relative;width:100%;height:100%;transform:scale(1.15);transition:transform 1800ms var(--ease-expo)}
+#slide-2-img.on .img-wrap{transform:scale(1)}
+.img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;color:transparent}
+
+/* ============================================================ grid overlay */
+.grid-h{pointer-events:none;position:fixed;top:70px;left:0;right:0;z-index:5;height:1px;width:100%}
+.stroke{position:absolute;inset:0;display:block;background:var(--line);transition:transform 1600ms var(--ease-expo)}
+.stroke.x{transform-origin:left;transform:scaleX(0)}
+.stroke.y{transform-origin:top;transform:scaleY(0)}
+.stroke.x.on{transform:scaleX(1)}
+.stroke.y.on{transform:scaleY(1)}
+.grid-v{pointer-events:none;position:fixed;top:0;left:12px;right:12px;z-index:5;display:flex;justify-content:space-between;height:100vh;width:calc(100% - 24px)}
+.gl{position:relative;width:1px;height:100%}
+.gl.mid{margin-top:70px;height:calc(100vh - 70px)}
+@media (max-width:767.98px){.gl.inner{display:none}}
+.gdots{position:absolute;inset:0;display:block;opacity:0;transition:opacity 900ms var(--ease-expo)}
+.gdots.on{opacity:1}
+.gdot{position:absolute;left:50%;display:block;width:6px;height:6px;translate:-50% -50%;border-radius:9999px;background:var(--dot);box-shadow:var(--shadow-dot)}
+.dashes{position:absolute;top:50%;left:50%;display:flex;translate:-50% -50%;flex-direction:column;gap:12px}
+.dash{display:block;height:40px;width:2px;border-radius:2px;background:var(--dash)}
+.dash-fill{display:block;width:100%;height:0%;border-radius:2px;background:var(--ink)}
+
+/* ============================================================ canvas */
+#webgl{position:fixed;top:0;left:0;z-index:1;display:block;width:100%;height:100%;outline:none;opacity:0;transform:scale(1.06);transition:opacity 1400ms var(--ease-expo),transform 2200ms var(--ease-expo)}
+#webgl.on{opacity:1;transform:scale(1)}
+
+/* ============================================================ phone chapter menu */
+#menu-panel{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:center;background:var(--stage);padding:0 24px;opacity:0;pointer-events:none;transition:opacity 700ms var(--ease-expo)}
+#menu-panel.open{opacity:1;pointer-events:auto}
+.mp-close{position:absolute;top:0;right:24px;display:flex;height:70px;align-items:center}
+.mp-list{display:flex;flex-direction:column;gap:8px}
+.mp-item{opacity:0;transform:translate3d(0,18px,0)}
+.mp-link{display:flex;min-height:44px;align-items:baseline;gap:16px;padding:4px 0}
+.mp-num{width:24px;font-size:10px;font-weight:400;letter-spacing:2px;color:var(--copy-ink);font-variant-numeric:tabular-nums}
+.mp-label{font-family:var(--font-display);font-size:clamp(44px,13vw,64px);line-height:1;color:var(--cream)}
+.mp-contact-wrap{margin-top:40px;padding-left:40px}
+.mp-contact{display:inline-flex;min-height:44px;align-items:center;gap:8px;border-radius:20px;background:var(--ink);padding:0 24px;font-size:10px;font-weight:600;letter-spacing:1px;color:var(--ink-inverse);text-transform:uppercase}
+
+/* ============================================================ breakpoints: sm 640 · md 768 · lg 1024 · xl 1280 */
+@media (min-width:640px){
+  .hdr-contact{display:inline-flex}
+}
+@media (min-width:768px){
+  #stage{padding-left:48px;padding-right:48px}
+  .hdr-nav{display:flex}
+  .mm-btn{display:none}
+  #menu-panel{display:none}
+  .slide{bottom:calc(72px + env(safe-area-inset-bottom))}
+  .s-inset{left:48px;right:48px}
+  .title{margin-bottom:16px}
+  .copy{font-size:16px;line-height:1.7}
+  .gl-l{margin-left:48px}
+  .s1-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;max-width:680px;padding:0 48px}
+  .s2-copy{padding-right:0}
+  #slide-2-img{left:48px;width:min(28vw,30vh)}
+  .grid-v{left:24px;right:24px;width:calc(100% - 48px)}
+}
+@media (min-width:1024px){
+  .mw-lg{max-width:440px}
+}
+/* "short" — a landscape phone; wins over the md/lg rules it overlaps. */
+@media (max-height:540px) and (max-width:1279px){
+  .copy{font-size:13px}
+  .short-hide{display:none}
+  .mw-lg{max-width:440px}
+  #slide-2-img{width:22vh}
+}
+@media (min-width:1280px){
+  #stage{padding-left:60px;padding-right:60px}
+  .scrim-top,.scrim-bottom{display:none}
+  .hdr{height:auto;padding:20px 0}
+  .hdr-right{display:block}
+  .slide{bottom:12%}
+  .title{margin-bottom:20px;font-size:min(116px,8.06vw)}
+  .s1-row{display:flex;flex-direction:row;gap:0;max-width:none;padding:0}
+  .col{width:calc(25vw - 60px);max-width:calc(25vw - 60px)}
+  #s1-title{margin-left:60px}
+  #s1-p1{margin-left:60px}
+  #s1-p2{position:absolute;left:calc(25vw + 40px)}
+  #s2-title{margin-left:calc(25vw + 40px)}
+  #s2-copy{margin-left:calc(50vw + 20px);padding-right:0}
+  #slide-3{right:auto;left:calc(50vw + 20px)}
+  #slide-4{right:auto;left:calc(25% + 40px);max-width:600px}
+  .mw-none{max-width:none}
+  #slide-2-img{left:60px;width:calc(25vw - 60px)}
+  .grid-v{left:40px;right:40px;width:calc(100% - 80px)}
+}
+</style>
+</head>
+<body>
+<div id="story">
+
+  <!-- ======================================================== LOADER -->
+  <div id="loader" role="status" aria-live="polite" aria-busy="true">
+    <span class="sr-only">Loading the statue</span>
+    <div id="loader-content" aria-hidden="true">
+      <p class="ld-brand">Laocoön</p>
+      <span class="ld-track"><span class="ld-fill"></span><span class="ld-dot"></span></span>
+      <span class="ld-pct">0%</span>
+    </div>
+  </div>
+
+  <!-- ======================================================== CURSOR -->
+  <div id="cursor" aria-hidden="true">
+    <div class="cur cur-inner"></div>
+    <div class="cur cur-outer"></div>
+  </div>
+
+  <!-- ======================================================== STAGE -->
+  <div id="stage">
+    <div class="scrim-top ir y0" data-beat="380"></div>
+    <div class="scrim-bottom ir y0" data-beat="700"></div>
+
+    <header class="hdr">
+      <p class="hdr-brand ir" data-beat="380">Laocoön</p>
+      <nav class="hdr-nav ir" data-beat="470">
+        <a class="hdr-link" href="#slide-1" data-story="0">Bronze</a>
+        <span aria-hidden="true" class="hdr-navdot"></span>
+        <a class="hdr-link" href="#slide-2" data-story="1">Marble</a>
+        <span aria-hidden="true" class="hdr-navdot"></span>
+        <a class="hdr-link" href="#slide-3" data-story="2">Fluid</a>
+        <span aria-hidden="true" class="hdr-navdot"></span>
+        <a class="hdr-link" href="#slide-4" data-story="3">Digital</a>
+      </nav>
+      <div class="hdr-right ir" data-beat="560">
+        <a href="#" class="hdr-contact">Contact <span aria-hidden="true" class="pill-dot"></span></a>
+        <button type="button" class="mm-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Open chapters">
+          <span class="mm-bars"><span class="mm-bar t"></span><span class="mm-bar b"></span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Slide 1 — Bronze -->
+      <section id="slide-1" aria-label="Bronze" class="slide s-full">
+        <h1 id="s1-title" class="title gl-l" data-lines="Bronze|and Time"></h1>
+        <div class="s1-row">
+          <p id="s1-p1" class="copy mw-copy col">A timeless material holding centuries of human history. Fluid in hot flames, eternal in its form. Each curve captures a tense, dramatic moment.</p>
+          <p id="s1-p2" class="copy mw-copy col short-hide">Born of molten fire and creative will, it stands to bridge our ancient memory and modern vision. A fluid energy frozen in still, heavy bronze.</p>
+        </div>
+      </section>
+
+      <!-- The marble image -->
+      <figure id="slide-2-img">
+        <div class="img-wrap">
+          <img alt="Editorial Concept" decoding="async"
+               src="https://storage.getlayers.ai/assets/laocoon-59f84455c6/1.png"
+               onerror="window.__laocoonAssetFail(this.src,'image failed to load')">
+        </div>
+      </figure>
+
+      <!-- Slide 2 — Marble -->
+      <section id="slide-2" aria-label="Marble" class="slide s-full">
+        <h2 id="s2-title" class="title gl-l" data-lines="Marble|Emotion"></h2>
+        <p id="s2-copy" class="copy gl-l mw-copy s2-copy mw-lg col">A sculpture frozen at the peak of human suffering and heroic struggle. Laocoön and his sons, bound by ruthless fate.</p>
+      </section>
+
+      <!-- Slide 3 — Fluid -->
+      <section id="slide-3" aria-label="Fluid" class="slide s-inset col">
+        <h2 class="title nowrap" data-lines="Liquid Metal"></h2>
+        <p class="copy mw-copy mw-lg mw-none">Art that breathes. Mesmerizing waves of liquid bronze flow through space, reflecting every contour and tensed muscle of the ancient masterpiece.</p>
+      </section>
+
+      <!-- Slide 4 — Digital -->
+      <section id="slide-4" aria-label="Digital" class="slide s-inset">
+        <h2 class="title" data-lines="Eternal|Moment"></h2>
+        <p class="copy mw-copy mw-lg mw-none">Contemplating antique form through the lens of new dimensions. A classic masterpiece reborn in the currents of radiant digital matter.</p>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================================================== GRID OVERLAY -->
+  <div id="grid" aria-hidden="true">
+    <div class="grid-h"><span class="stroke x" data-beat="120"></span></div>
+    <div class="grid-v">
+      <div class="gl"><span class="stroke y" data-beat="120"></span><span class="gdots"><span class="gdot" data-dot="0"></span><span class="gdot" data-dot="1"></span></span></div>
+      <div class="gl inner"><span class="stroke y" data-beat="210"></span><span class="gdots"><span class="gdot" data-dot="2"></span><span class="gdot" data-dot="3"></span></span></div>
+      <div class="gl inner mid"><span class="stroke y" data-beat="300"></span><span class="gdots"><span class="gdot" data-dot="4"></span><span class="gdot" data-dot="5"></span></span></div>
+      <div class="gl inner"><span class="stroke y" data-beat="390"></span><span class="gdots"><span class="gdot" data-dot="6"></span><span class="gdot" data-dot="7"></span></span></div>
+      <div class="gl"><span class="stroke y" data-beat="480"></span><span class="gdots"><span class="gdot" data-dot="8"></span><span class="gdot" data-dot="9"></span>
+        <span class="dashes">
+          <span class="dash"><span class="dash-fill"></span></span>
+          <span class="dash"><span class="dash-fill"></span></span>
+          <span class="dash"><span class="dash-fill"></span></span>
+          <span class="dash"><span class="dash-fill"></span></span>
+        </span>
+      </span></div>
+    </div>
+  </div>
+
+  <!-- ======================================================== WEBGL -->
+  <canvas id="webgl" aria-hidden="true"></canvas>
+</div>
+
+<!-- ======================================================== PHONE CHAPTER MENU (child of <body>) -->
+<nav id="menu-panel" aria-label="Chapters" aria-hidden="true" inert>
+  <div class="mp-close">
+    <button type="button" class="mm-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Open chapters">
+      <span class="mm-bars"><span class="mm-bar t"></span><span class="mm-bar b"></span></span>
+    </button>
+  </div>
+  <ol class="mp-list">
+    <li class="mp-item"><a class="mp-link" href="#slide-1" data-chapter="0"><span class="mp-num">01</span><span class="mp-label">Bronze</span></a></li>
+    <li class="mp-item"><a class="mp-link" href="#slide-2" data-chapter="1"><span class="mp-num">02</span><span class="mp-label">Marble</span></a></li>
+    <li class="mp-item"><a class="mp-link" href="#slide-3" data-chapter="2"><span class="mp-num">03</span><span class="mp-label">Fluid</span></a></li>
+    <li class="mp-item"><a class="mp-link" href="#slide-4" data-chapter="3"><span class="mp-num">04</span><span class="mp-label">Digital</span></a></li>
+  </ol>
+  <div class="mp-item mp-contact-wrap">
+    <a href="#" class="mp-contact">Contact <span aria-hidden="true" class="pill-dot"></span></a>
+  </div>
+</nav>
+
+<script>
+/* ============================================================ the statue's downloads, started at the first paint */
+(function () {
+  var A = "https://storage.getlayers.ai/assets/laocoon-59f84455c6/bronze-horse.draco.glb";
+  var D = "https://unpkg.com/three@0.184.0/examples/jsm/libs/draco/gltf/";
+  var d = 0;
+  function go() {
+    if (d) return; d = 1;
+    [A, D + "draco_wasm_wrapper.js", D + "draco_decoder.wasm"].forEach(function (u) {
+      var l = document.createElement("link"); l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = u;
+      document.head.appendChild(l);
+    });
+  }
+  try {
+    new PerformanceObserver(function (l, o) {
+      if (l.getEntriesByName("first-contentful-paint").length) { o.disconnect(); go(); }
+    }).observe({ type: "paint", buffered: true });
+  } catch (e) {}
+  setTimeout(go, 2000);
+})();
+</script>
+
+<script type="module">
+import Lenis from "lenis";
+
+const ASSET_BASE_URL = "https://storage.getlayers.ai/assets/laocoon-59f84455c6";
+const MODEL_URL = `${ASSET_BASE_URL}/bronze-horse.draco.glb`;
+const DRACO_PATH = "https://unpkg.com/three@0.184.0/examples/jsm/libs/draco/gltf/";
+
+/* ============================================================ motion helpers */
+const cubicBezier = (x1, y1, x2, y2) => {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+  const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+  const slopeX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  const solveT = (x) => {
+    let t = x;
+    for (let i = 0; i < 8; i++) {
+      const err = sampleX(t) - x;
+      if (Math.abs(err) < 1e-6) return t;
+      const d = slopeX(t);
+      if (Math.abs(d) < 1e-6) break;
+      t -= err / d;
+    }
+    let lo = 0, hi = 1;
+    t = x;
+    while (lo < hi) {
+      const v = sampleX(t);
+      if (Math.abs(v - x) < 1e-6) return t;
+      if (x > v) lo = t; else hi = t;
+      if (hi - lo < 1e-7) break;
+      t = (lo + hi) / 2;
+    }
+    return t;
+  };
+  return (p) => (p <= 0 ? 0 : p >= 1 ? 1 : sampleY(solveT(p)));
+};
+const EASE_OUT_EXPO = cubicBezier(0.16, 1, 0.3, 1);
+/* react-spring's named easings, exact */
+const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const easeInOutSine = (x) => -(Math.cos(Math.PI * x) - 1) / 2;
+
+/* Reduced motion — react-spring's skipAnimation: every DOM animation jumps to its end. */
+const rmQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const applyRm = () => document.documentElement.classList.toggle("rm", rmQuery.matches);
+applyRm();
+rmQuery.addEventListener("change", applyRm);
+const reduced = () => rmQuery.matches;
+
+/* A duration tween over a set of keys, retargeted from the current values (a duration spring). */
+const tweens = new Set();
+let tweenRaf = 0;
+const tweenTick = (now) => {
+  tweenRaf = 0;
+  tweens.forEach((tw) => tw.step(now));
+  if (tweens.size) tweenRaf = requestAnimationFrame(tweenTick);
+};
+const animate = (state, to, { duration, ease, delay = 0 }, apply, onRest) => {
+  if (state._tw) tweens.delete(state._tw);
+  const from = {};
+  for (const k in to) from[k] = state[k];
+  const start = performance.now() + (reduced() ? 0 : delay);
+  const dur = reduced() ? 0 : duration;
+  const tw = {
+    step(now) {
+      if (now < start) return;
+      const p = dur <= 0 ? 1 : Math.min(1, (now - start) / dur);
+      const e = ease(p);
+      for (const k in to) state[k] = from[k] + (to[k] - from[k]) * e;
+      apply(state);
+      if (p >= 1) { tweens.delete(tw); state._tw = null; if (onRest) onRest(); }
+    },
+  };
+  state._tw = tw;
+  tweens.add(tw);
+  if (!tweenRaf) tweenRaf = requestAnimationFrame(tweenTick);
+};
+
+/* ============================================================ scroll (Lenis) + lock */
+window.scrollTo(0, 0);
+const lenis = new Lenis({ smoothWheel: true });
+window.lenis = lenis;
+const lenisRaf = (time) => { lenis.raf(time); requestAnimationFrame(lenisRaf); };
+requestAnimationFrame(lenisRaf);
+
+const html = document.documentElement;
+const lockScroll = () => {
+  lenis.stop();
+  html.style.position = "relative"; html.style.overflow = "hidden"; html.style.height = "100%";
+};
+const unlockScroll = () => {
+  lenis.start();
+  html.style.removeProperty("position"); html.style.removeProperty("overflow"); html.style.removeProperty("height");
+};
+
+/* ============================================================ the story driver */
+const SLIDE_RANGES = { bronze: [-0.1, 0.12], marble: [0.28, 0.4], fluid: [0.56, 0.68], digital: [0.84, 1.05] };
+const NAV_TARGETS = [0.0, 0.34, 0.62, 0.94];
+const isActive = (s, [a, b]) => s >= a && s <= b;
+const dashProgress = (s, i) => Math.max(0, Math.min(1, (s - i * 0.25) / 0.25));
+const dotTop = (s, i) => {
+  const startY = ((i * 17) % 80) + 10;
+  let speed = 90 + ((i * 55) % 180);
+  if (i % 2 === 0) speed = -speed;
+  const y = startY + s * speed;
+  return ((y % 100) + 100) % 100;
+};
+
+let target = 0, current = 0;
+const listeners = new Set();
+const tick = () => {
+  requestAnimationFrame(tick);
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  target = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+  current += (target - current) * 0.025;
+  listeners.forEach((fn) => fn(current));
+};
+requestAnimationFrame(tick);
+const story = { get target() { return target; }, get current() { return current; } };
+
+const scrollToStory = (index) => {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const targetY = maxScroll * (NAV_TARGETS[index] ?? 0);
+  if (lenis) lenis.scrollTo(targetY);
+  else window.scrollTo({ top: targetY, behavior: "smooth" });
+};
+document.querySelectorAll("[data-story]").forEach((a) => {
+  a.addEventListener("click", (e) => { e.preventDefault(); scrollToStory(+a.dataset.story); });
+});
+
+/* ============================================================ the intro: loader → reveal */
+const INTRO = { scene: 0, lines: 120, lineStagger: 90, header: 380, headerStagger: 90, slides: 700, dots: 1000 };
+const MIN_MS = 700, CAP_MS = 8000, FILL_CLOSE_MS = 300;
+
+const loaderEl = document.getElementById("loader");
+const contentEl = document.getElementById("loader-content");
+const fillEl = loaderEl.querySelector(".ld-fill");
+const dotEl = loaderEl.querySelector(".ld-dot");
+const pctEl = loaderEl.querySelector(".ld-pct");
+
+let phase = "loading", progress = 0, sceneReady = false, revealTimer = 0, slidesOpen = false;
+const t0 = performance.now();
+lockScroll();
+
+const fill = { p: 0 };
+let shownLast = 0;
+const writeFill = (s) => {
+  fillEl.style.width = `${s.p * 100}%`;
+  dotEl.style.left = `${s.p * 100}%`;
+  pctEl.textContent = `${Math.round(s.p * 100)}%`;
+};
+const updateFill = () => {
+  const shown = sceneReady || phase === "revealing" ? 1 : progress * 0.92;
+  if (shown === shownLast) return;
+  shownLast = shown;
+  animate(fill, { p: shown }, { duration: 500, ease: easeOutCubic }, writeFill);
+};
+
+const content = { opacity: 0, y: 8 };
+const writeContent = (s) => { contentEl.style.opacity = s.opacity; contentEl.style.transform = `translate3d(0,${s.y}px,0)`; };
+animate(content, { opacity: 1, y: 0 }, { duration: 900, ease: EASE_OUT_EXPO }, writeContent);
+
+const schedule = () => {
+  if (phase === "revealing") return;
+  clearTimeout(revealTimer);
+  const elapsed = performance.now() - t0;
+  const wait = sceneReady ? Math.max(MIN_MS - elapsed, FILL_CLOSE_MS) : Math.max(CAP_MS - elapsed, 0);
+  revealTimer = setTimeout(reveal, wait);
+};
+schedule();
+
+const loader = {
+  setProgress(p) { progress = p; updateFill(); },
+  setSceneReady() { sceneReady = true; progress = 1; updateFill(); schedule(); },
+};
+
+const at = (ms, fn) => setTimeout(fn, ms);
+function reveal() {
+  if (phase === "revealing") return;
+  phase = "revealing";
+  unlockScroll();
+  updateFill();
+  loaderEl.setAttribute("aria-busy", "false");
+  loaderEl.classList.add("leaving");
+  animate(content, { opacity: 0, y: -14 }, { duration: 450, ease: easeInOutCubic }, writeContent);
+  const veil = { opacity: 1 };
+  animate(veil, { opacity: 0 }, { duration: 950, ease: easeInOutSine, delay: 100 },
+    (s) => { loaderEl.style.opacity = s.opacity; }, () => loaderEl.remove());
+
+  // the beats, all timed from this instant
+  at(INTRO.scene, () => document.getElementById("webgl").classList.add("on"));
+  document.querySelectorAll("[data-beat]").forEach((el) => at(+el.dataset.beat, () => el.classList.add("on")));
+  at(INTRO.slides, () => { slidesOpen = true; });
+  at(INTRO.dots, () => document.querySelectorAll(".gdots").forEach((el) => el.classList.add("on")));
+  document.querySelectorAll(".cur").forEach((el) => el.classList.add("on"));
+}
+
+/* ============================================================ the chapters — letters, copy, image */
+document.querySelectorAll(".title[data-lines]").forEach((title) => {
+  const lines = title.dataset.lines.split("|");
+  let n = 0;
+  lines.forEach((line, li) => {
+    if (li > 0) title.appendChild(document.createElement("br"));
+    Array.from(`${line}${li < lines.length - 1 ? " " : ""}`).forEach((ch) => {
+      if (ch === " ") { title.appendChild(document.createTextNode(" ")); return; }
+      const s = document.createElement("span");
+      s.className = "ch";
+      s.textContent = ch;
+      s.style.transitionDelay = `${n++ * 35}ms`;
+      title.appendChild(s);
+    });
+  });
+  title.removeAttribute("data-lines");
+});
+
+const slideEls = (id) => {
+  const sec = document.getElementById(id);
+  return { title: sec.querySelector(".title"), copies: [...sec.querySelectorAll(".copy")] };
+};
+const slides = [
+  { range: SLIDE_RANGES.bronze, ...slideEls("slide-1") },
+  { range: SLIDE_RANGES.marble, ...slideEls("slide-2"), image: document.getElementById("slide-2-img") },
+  { range: SLIDE_RANGES.fluid, ...slideEls("slide-3") },
+  { range: SLIDE_RANGES.digital, ...slideEls("slide-4") },
+].map((s) => ({ ...s, active: false, played: false }));
+
+const setSlide = (s, on) => {
+  s.active = on;
+  if (on && !s.played) {
+    // First play: the letters gain their blur at the out state, without a transition.
+    s.played = true;
+    s.title.classList.add("played", "notrans");
+    void s.title.offsetWidth;
+    s.title.classList.remove("notrans");
+  }
+  s.title.classList.toggle("on", on);
+  s.copies.forEach((p) => p.classList.toggle("on", on));
+  if (s.image) s.image.classList.toggle("on", on);
+};
+listeners.add((scroll) => {
+  for (const s of slides) {
+    const on = isActive(scroll, s.range) && slidesOpen;
+    if (on !== s.active) setSlide(s, on);
+  }
+});
+
+/* ============================================================ grid dots + story dashes */
+const dots = [...document.querySelectorAll(".gdot")];
+const dashFills = [...document.querySelectorAll(".dash-fill")];
+const writeGrid = (scroll) => {
+  dots.forEach((d, i) => { d.style.top = `${dotTop(scroll, i)}%`; });
+  dashFills.forEach((f, i) => { f.style.height = `${dashProgress(scroll, i) * 100}%`; });
+};
+writeGrid(0);
+listeners.add(writeGrid);
+
+/* ============================================================ the cursor */
+{
+  const inner = document.querySelector(".cur-inner");
+  const outer = document.querySelector(".cur-outer");
+  const tgt = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  const ring = { ...tgt };
+  inner.style.left = "0px"; inner.style.top = "0px";
+  window.addEventListener("mousemove", (e) => {
+    tgt.x = e.clientX; tgt.y = e.clientY;
+    inner.style.left = `${e.clientX}px`; inner.style.top = `${e.clientY}px`;
+  });
+  listeners.add(() => {
+    ring.x += (tgt.x - ring.x) * 0.2;
+    ring.y += (tgt.y - ring.y) * 0.2;
+    outer.style.left = `${ring.x}px`; outer.style.top = `${ring.y}px`;
+  });
+}
+
+/* ============================================================ phone chapter menu */
+{
+  const panel = document.getElementById("menu-panel");
+  const buttons = [...document.querySelectorAll(".mm-btn")];
+  const items = [...panel.querySelectorAll(".mp-item")];
+  const vals = items.map(() => ({ opacity: 0, y: 18 }));
+  let open = false, trailRaf = 0;
+
+  const writeItem = (el, v) => { el.style.opacity = v.opacity; el.style.transform = `translate3d(0,${v.y}px,0)`; };
+  // useTrail: item 0 tweens to the target, every later item tweens toward the LIVE value of the one before it.
+  const runTrail = () => {
+    cancelAnimationFrame(trailRaf);
+    const to = open ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 };
+    const from = vals.map((v) => ({ ...v }));
+    const start = performance.now() + (reduced() ? 0 : open ? 120 : 0);
+    const dur = reduced() ? 0 : 900;
+    const step = (now) => {
+      const p = now < start ? 0 : dur <= 0 ? 1 : Math.min(1, (now - start) / dur);
+      const e = EASE_OUT_EXPO(p);
+      vals.forEach((v, i) => {
+        const goal = i === 0 ? to : vals[i - 1];
+        v.opacity = from[i].opacity + (goal.opacity - from[i].opacity) * e;
+        v.y = from[i].y + (goal.y - from[i].y) * e;
+        writeItem(items[i], v);
+      });
+      if (p < 1) trailRaf = requestAnimationFrame(step);
+    };
+    trailRaf = requestAnimationFrame(step);
+  };
+
+  const onKey = (e) => { if (e.key === "Escape") setOpen(false); };
+  const setOpen = (v) => {
+    if (v === open) return;
+    open = v;
+    buttons.forEach((b) => {
+      b.classList.toggle("mm-open", open);
+      b.setAttribute("aria-expanded", String(open));
+      b.setAttribute("aria-label", open ? "Close chapters" : "Open chapters");
+    });
+    panel.classList.toggle("open", open);
+    panel.setAttribute("aria-hidden", String(!open));
+    panel.inert = !open;
+    if (open) { lockScroll(); window.addEventListener("keydown", onKey); }
+    else { window.removeEventListener("keydown", onKey); unlockScroll(); }
+    runTrail();
+  };
+  buttons.forEach((b) => b.addEventListener("click", () => setOpen(!open)));
+  panel.querySelectorAll("[data-chapter]").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      e.preventDefault();
+      setOpen(false);
+      // glide once the scroll lock is released
+      setTimeout(() => scrollToStory(+a.dataset.chapter), 80);
+    });
+  });
+}
+
+/* ============================================================ the WebGL scene (src/lib/scene/laocoon.ts) */
+const sceneFail = (err) => {
+  const why = (err && (err.message || err.type)) || String(err);
+  window.__laocoonAssetFail(MODEL_URL, why);
+};
+
+const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+// Portrait framing: t = 0 at aspect >= 1.3 (every landscape screen renders the base camera),
+// rising to 1 at a phone's 0.46 — the orbit pulls back x1.8, the first screen's left shift fades
+// out, and the statue lifts so the bottom-anchored copy has room.
+const portraitFraming = (aspect) => {
+  const t = Math.min(1, Math.max(0, (1.3 - aspect) / (1.3 - 0.46)));
+  return { radius: 1 + 0.8 * t, shiftX: 1 - t, lookY: -0.55 * t };
+};
+
+function initLaocoon(THREE, GLTFLoader, DRACOLoader, canvas, story, hooks = {}) {
+  let gltfModel, modelPivot, mixer;
+  const timer = new THREE.Timer();
+
+  let mouseX = 0;
+  let mouseY = 0;
+  let targetMouseX = 0;
+  let targetMouseY = 0;
+
+  const shaderUniforms = {
+    uTime: { value: 0 },
+    uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+    uMouse: { value: new THREE.Vector2(0, 0) },
+    uScroll: { value: 0 },
+  };
+
+  let sparkParticles;
+  const sparkCount = 450;
+  const sparkData = [];
+
+  const sizes = { width: window.innerWidth, height: window.innerHeight };
+
+  let rafId = 0;
+  let disposed = false;
+  let modelInScene = false;
+  let readySent = false;
+
+  // 1. Scene — deep black, thin exponential fog
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#000000");
+  scene.fog = new THREE.FogExp2("#000000", 0.01);
+
+  // 2. Camera
+  const camera = new THREE.PerspectiveCamera(50, sizes.width / sizes.height, 0.1, 100);
+  camera.position.set(0, 0.2, 3.0);
+  scene.add(camera);
+
+  const background = createBackgroundShader();
+
+  // 3. Renderer
+  const renderer = new THREE.WebGLRenderer({
+    canvas: canvas,
+    antialias: true,
+    alpha: false,
+    powerPreference: "high-performance",
+  });
+  renderer.setSize(sizes.width, sizes.height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 2.2;
+
+  createDramaticLighting();
+  createSparks();
+  loadModel();
+
+  const onMouseMove = (event) => {
+    targetMouseX = (event.clientX / window.innerWidth) * 2 - 1;
+    targetMouseY = (event.clientY / window.innerHeight) * 2 - 1;
+  };
+  window.addEventListener("resize", onWindowResize);
+  window.addEventListener("mousemove", onMouseMove);
+
+  // Compile the background + sparks programs off the first frame, then start the loop.
+  void nextTask()
+    .then(() => renderer.compileAsync(scene, camera))
+    .then(() => {
+      if (!disposed) animate();
+    });
+
+  // Chiaroscuro rig
+  function createDramaticLighting() {
+    const ambientLight = new THREE.AmbientLight("#ffffff", 0.1);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.SpotLight("#ffffff", 18.0);
+    keyLight.position.set(4, 6, 3);
+    keyLight.angle = Math.PI / 4;
+    keyLight.penumbra = 0.9;
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 1.0;
+    keyLight.shadow.camera.far = 15;
+    keyLight.shadow.bias = -0.001;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight("#e3f2ff", 10.0);
+    rimLight.position.set(-5, 3, -4);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight("#fff3e6", 0.8);
+    fillLight.position.set(-2, -4, 2);
+    scene.add(fillLight);
+  }
+
+  // Forge sparks
+  function createSparkTexture() {
+    const sparkCanvas = document.createElement("canvas");
+    sparkCanvas.width = 16;
+    sparkCanvas.height = 16;
+    const ctx = sparkCanvas.getContext("2d");
+    if (ctx) {
+      const gradient = ctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+      gradient.addColorStop(0, "rgba(255, 255, 255, 1)");
+      gradient.addColorStop(0.25, "rgba(255, 255, 255, 0.85)");
+      gradient.addColorStop(0.6, "rgba(255, 255, 255, 0.3)");
+      gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 16, 16);
+    }
+    return new THREE.CanvasTexture(sparkCanvas);
+  }
+
+  function createSparks() {
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(sparkCount * 3);
+    const colors = new Float32Array(sparkCount * 3);
+
+    for (let i = 0; i < sparkCount; i++) {
+      const x = (Math.random() - 0.5) * 6.5;
+      const y = (Math.random() - 0.5) * 5.0 - 0.5;
+      const z = (Math.random() - 0.5) * 6.5;
+
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
+
+      if (Math.random() < 0.6) {
+        // saturated fire-orange
+        colors[i * 3] = 1.0;
+        colors[i * 3 + 1] = 0.4 + Math.random() * 0.15;
+        colors[i * 3 + 2] = 0.05 + Math.random() * 0.1;
+      } else {
+        // ice light-blue (matches the rim light)
+        colors[i * 3] = 0.55 + Math.random() * 0.15;
+        colors[i * 3 + 1] = 0.82 + Math.random() * 0.12;
+        colors[i * 3 + 2] = 1.0;
+      }
+
+      sparkData.push({
+        speedX: (Math.random() - 0.5) * 0.4,
+        speedY: 0.15 + Math.random() * 0.3,
+        speedZ: (Math.random() - 0.5) * 0.4,
+        swaySpeed: 0.5 + Math.random() * 1.5,
+        swayRadius: 0.05 + Math.random() * 0.15,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+
+    const material = new THREE.PointsMaterial({
+      size: 0.025,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      map: createSparkTexture(),
+    });
+
+    sparkParticles = new THREE.Points(geometry, material);
+    scene.add(sparkParticles);
+  }
+
+  // The bronze horse (Draco-compressed GLB, fetched from the bucket)
+  function loadModel() {
+    const loader = new GLTFLoader();
+    loader.setCrossOrigin("anonymous");
+    const draco = new DRACOLoader().setDecoderPath(DRACO_PATH);
+    loader.setDRACOLoader(draco);
+
+    loader.load(
+      MODEL_URL,
+      (gltf) => {
+        draco.dispose();
+        if (disposed) return;
+        gltfModel = gltf.scene;
+
+        modelPivot = new THREE.Group();
+        modelPivot.add(gltfModel);
+
+        gltfModel.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            const material = child.material;
+            if (material) {
+              material.roughness = 0.42; // satin bronze
+              material.metalness = 0.92;
+              material.flatShading = false;
+              if (material.map) {
+                material.map.anisotropy = 16;
+              }
+            }
+          }
+        });
+
+        if (gltf.animations && gltf.animations.length > 0) {
+          mixer = new THREE.AnimationMixer(gltfModel);
+          gltf.animations.forEach((clip) => {
+            mixer.clipAction(clip).play();
+          });
+        }
+
+        // Scale the largest dimension to 3.5, then centre inside the pivot
+        const boxInitial = new THREE.Box3().setFromObject(gltfModel);
+        const sizeInitial = boxInitial.getSize(new THREE.Vector3());
+        const maxDim = Math.max(sizeInitial.x, sizeInitial.y, sizeInitial.z);
+        const targetScale = 3.5 / (maxDim > 0.0001 ? maxDim : 1);
+        gltfModel.scale.setScalar(targetScale);
+        gltfModel.updateMatrixWorld(true);
+
+        const boxScaled = new THREE.Box3().setFromObject(gltfModel);
+        const centerScaled = boxScaled.getCenter(new THREE.Vector3());
+        gltfModel.position.sub(centerScaled);
+
+        modelPivot.position.y = -0.4;
+        void addStatue(modelPivot);
+      },
+      (xhr) => {
+        if (xhr.total > 0) hooks.onProgress?.(Math.min(1, xhr.loaded / xhr.total));
+      },
+      (error) => {
+        console.error(error);
+        hooks.onError?.(error);
+      },
+    );
+  }
+
+  // The statue joins the scene only after each texture is uploaded in its own task and its
+  // programs are compiled — so no frame stalls on it.
+  async function addStatue(pivot) {
+    const textures = new Set();
+    pivot.traverse((child) => {
+      if (!child.isMesh) return;
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      materials.forEach((m) => {
+        Object.values(m).forEach((v) => {
+          if (v && v.isTexture) textures.add(v);
+        });
+      });
+    });
+    for (const texture of textures) {
+      await nextTask();
+      if (disposed) return;
+      renderer.initTexture(texture);
+    }
+    await nextTask();
+    if (disposed) return;
+    await renderer.compileAsync(pivot, camera, scene);
+    if (disposed) return;
+    scene.add(pivot);
+    modelInScene = true;
+  }
+
+  function onWindowResize() {
+    sizes.width = window.innerWidth;
+    sizes.height = window.innerHeight;
+
+    camera.aspect = sizes.width / sizes.height;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(sizes.width, sizes.height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    shaderUniforms.uResolution.value.set(sizes.width, sizes.height);
+  }
+
+  function animate(timestamp) {
+    rafId = requestAnimationFrame(animate);
+    timer.update(timestamp);
+
+    const deltaTime = timer.getDelta();
+
+    if (mixer) {
+      mixer.update(deltaTime);
+    }
+
+    // Story progress for this frame (computed by the story driver, which runs first)
+    const targetScroll = story.target;
+    const currentScroll = story.current;
+
+    // Pointer inertia → gentle statue tilt
+    mouseX += (targetMouseX - mouseX) * 0.05;
+    mouseY += (targetMouseY - mouseY) * 0.05;
+
+    if (modelPivot) {
+      modelPivot.rotation.y = mouseX * 0.25; // ~14°
+      modelPivot.rotation.x = mouseY * 0.15; // ~8°
+    }
+
+    // Sparks: rise, sway, and speed up with scroll velocity
+    if (sparkParticles) {
+      const positionAttr = sparkParticles.geometry.attributes.position;
+      const positions = positionAttr.array;
+      const time = timer.getElapsed();
+
+      const scrollVelocity = Math.abs(targetScroll - currentScroll);
+      const speedMultiplier = 1.0 + scrollVelocity * 9.0;
+      const turbulence = scrollVelocity * 0.8;
+
+      for (let i = 0; i < sparkCount; i++) {
+        const idx = i * 3;
+        const data = sparkData[i];
+
+        positions[idx] += data.speedX * deltaTime * speedMultiplier;
+        positions[idx + 1] += data.speedY * deltaTime * speedMultiplier;
+        positions[idx + 2] += data.speedZ * deltaTime * speedMultiplier;
+
+        const currentSway = data.swayRadius * (1.0 + turbulence * 4.0);
+        positions[idx] += Math.sin(time * data.swaySpeed + data.phase) * currentSway * deltaTime;
+        positions[idx + 2] += Math.cos(time * data.swaySpeed + data.phase) * currentSway * deltaTime;
+
+        if (positions[idx + 1] > 3.0 || Math.abs(positions[idx]) > 3.5 || Math.abs(positions[idx + 2]) > 3.5) {
+          positions[idx + 1] = -2.5;
+          positions[idx] = (Math.random() - 0.5) * 3.0;
+          positions[idx + 2] = (Math.random() - 0.5) * 3.0;
+        }
+      }
+      positionAttr.needsUpdate = true;
+    }
+
+    // Camera: a 360° orbit over the whole scroll
+    const phi = currentScroll * Math.PI * 2.0;
+    const y = 0.35 + Math.sin(currentScroll * Math.PI) * 0.8;
+    const radius = 4.2 - Math.sin(currentScroll * Math.PI) * 0.6;
+
+    const framing = portraitFraming(sizes.width / sizes.height);
+    const x = radius * framing.radius * Math.sin(phi);
+    const z = radius * framing.radius * Math.cos(phi);
+
+    // First screen: aim left of the statue (room for the left text column), cosine-eased out by 0.28
+    const transitionProgress = Math.min(1.0, currentScroll / 0.28);
+    const easeFactor = (Math.cos(transitionProgress * Math.PI) + 1.0) * 0.5;
+    const lookAtXOffset = -0.9 * easeFactor * framing.shiftX;
+    const targetLookAt = new THREE.Vector3(lookAtXOffset, -0.15 + framing.lookY, 0);
+    const targetPos = new THREE.Vector3(x, y, z);
+    camera.position.lerp(targetPos, 0.025);
+
+    camera.lookAt(targetLookAt);
+
+    shaderUniforms.uTime.value = timer.getElapsed();
+    shaderUniforms.uMouse.value.set(mouseX, -mouseY);
+    shaderUniforms.uScroll.value = currentScroll;
+
+    renderer.render(scene, camera);
+
+    // First frame with the statue drawn → the loader may hand over
+    if (modelInScene && !readySent) {
+      readySent = true;
+      hooks.onReady?.();
+    }
+  }
+
+  // Background liquid-metal shader — VERBATIM from the project
+  function createBackgroundShader() {
+    const vertexShader = `
+        varying vec2 vUv;
+        void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+    `;
+
+    const fragmentShader = `
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform vec2 uResolution;
+        uniform vec2 uMouse;
+        uniform float uScroll;
+
+        // 3D Noise function for organic warping (high performance hash-based noise)
+        float hash(float n) { return fract(sin(n) * 43758.5453123); }
+        float noise(in vec3 x) {
+            vec3 p = floor(x);
+            vec3 f = fract(x);
+            f = f*f*(3.0-2.0*f);
+            float n = p.x + p.y*57.0 + 113.0*p.z;
+            return mix(mix(mix(hash(n+  0.0), hash(n+  1.0), f.x),
+                           mix(hash(n+ 57.0), hash(n+ 58.0), f.x), f.y),
+                       mix(mix(hash(n+113.0), hash(n+114.0), f.x),
+                           mix(hash(n+170.0), hash(n+171.0), f.x), f.y), f.z);
+        }
+
+        void main() {
+            // Normalize UV coordinates
+            vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution.xy) / uResolution.y;
+            float aspect = uResolution.x / uResolution.y;
+
+            float time = uTime * 0.08; // Extremely slow, calm breathing speed
+            float scroll = uScroll;
+
+            // --- 1. Constant Wave Parameters (Perfect Scroll Stability) ---
+            // Keep frequencies and angles constant to prevent compressing/speeding waves on scroll
+            float angle1 = 0.6;
+            float angle2 = -0.7;
+            float angle3 = 1.2;
+
+            float freq1 = 2.4;  // Higher frequency = significantly more lines on screen
+            float freq2 = 3.2;
+            float freq3 = 4.0;
+
+            // --- 2. Coordinates Distortion (Smooth Rounded Arcs & Scroll Deformation) ---
+            vec2 warpedUv = uv;
+
+            // Scroll directly drives the deformation of the wave shapes!
+            // As you scroll, the phase of the distortion shifts, smoothly bending the rounded lines.
+            float scrollDeform = scroll * 5.0; // 5 radians of smooth sweeping deformation
+
+            // Large scale, perfectly smooth sine-wave distortions for clean, even, rounded arcs
+            warpedUv.x += sin(uv.y * 2.5 + time * 0.2 + scrollDeform) * 0.35;
+            warpedUv.y += cos(uv.x * 2.5 - time * 0.15 - scrollDeform * 0.8) * 0.35;
+
+            // Secondary clean curve to create elegant, topographical intersections
+            warpedUv.x += sin(uv.y * 1.2 - time * 0.1 - scrollDeform * 1.5) * 0.25;
+            warpedUv.y += cos(uv.x * 1.2 + time * 0.18 + scrollDeform * 1.2) * 0.25;
+
+            // Soft global sliding shift based on scroll parallax and mouse movement
+            // Keep drift multipliers tiny so scroll motion remains extremely gentle
+            vec2 scrollDrift = vec2(scroll * 0.04, -scroll * 0.02);
+            vec2 mouseShift = vec2(uMouse.x * aspect * 0.05, uMouse.y * 0.05);
+            warpedUv += scrollDrift + mouseShift;
+
+            // --- 3. Layered Wave Computations ---
+            // Wave directions
+            vec2 dir1 = vec2(cos(angle1), sin(angle1));
+            vec2 dir2 = vec2(cos(angle2), sin(angle2));
+            vec2 dir3 = vec2(cos(angle3), sin(angle3));
+
+            // Layered sine wave calculations with self-warping
+            float w1 = sin(dot(warpedUv, dir1) * freq1 + time * 1.0);
+            float w2 = cos(dot(warpedUv, dir2) * freq2 - time * 1.4 + w1 * 0.4);
+            float w3 = sin(dot(warpedUv, dir3) * freq3 + time * 1.8 + w2 * 0.5);
+
+            // Combine layers into a seamless wave scalar field in [-1.0, 1.0]
+            float waveField = w1 * 0.50 + w2 * 0.35 + w3 * 0.15;
+
+            // --- 4. Crisp Metallic Lustre ---
+            // Wide satin sheen (gives defined body to the folds without haze)
+            float wideSheen = pow(max(0.0, 1.0 - abs(waveField - 0.1)), 2.5);
+
+            // Crisp, thicker specular reflection (defined metallic shine, ensuring thickness with more lines)
+            float crispSpecular = pow(max(0.0, 1.0 - abs(waveField - 0.15)), 8.0);
+
+            // Highlight blend: crisp, defined glowing folds
+            float crest = wideSheen * 0.5 + crispSpecular * 0.9;
+
+            // --- 5. Scroll-Driven Color Palettes: Pure Bronze to Pure Blue ---
+            // Top Palette (Scroll = 0.0): Rich Molten Bronze
+            vec3 c0_shadow = vec3(0.0010, 0.0006, 0.0004); // Deepest bronze shadow
+            vec3 c0_wave1  = vec3(0.085, 0.040, 0.015);    // Rich copper-bronze
+            vec3 c0_wave2  = vec3(0.050, 0.022, 0.008);    // Deep bronze body
+            vec3 c0_crest  = vec3(0.45, 0.30, 0.18);       // Polished bronze/gold sheen
+
+            // Bottom Palette (Scroll = 1.0): Deep Sapphire Blue
+            vec3 c1_shadow = vec3(0.0004, 0.0006, 0.0012); // Deepest sapphire shadow
+            vec3 c1_wave1  = vec3(0.015, 0.035, 0.065);    // Rich cobalt/teal blue
+            vec3 c1_wave2  = vec3(0.008, 0.020, 0.045);    // Deep sapphire body
+            vec3 c1_crest  = vec3(0.18, 0.35, 0.55);       // Polished blue-steel sheen
+
+            // Interpolate colors smoothly based on scroll progress
+            float t = smoothstep(0.0, 1.0, scroll);
+            vec3 colShadow = mix(c0_shadow, c1_shadow, t);
+            vec3 colWave1  = mix(c0_wave1, c1_wave1, t);
+            vec3 colWave2  = mix(c0_wave2, c1_wave2, t);
+            vec3 colCrest  = mix(c0_crest, c1_crest, t);
+
+            // --- 6. Final Composition ---
+            // Blend wave details and wave bodies with deep shadow background
+            vec3 color = colShadow;
+            color = mix(color, colWave2, smoothstep(-0.6, 0.2, waveField));
+            color = mix(color, colWave1, smoothstep(0.0, 0.8, waveField));
+
+            // Add the soft satinated crest highlights with rich metallic multiplier
+            color += colCrest * crest * 1.4;
+
+            // Apply a gentle vignette to match cinematic design
+            float vignette = 1.0 - dot(uv, uv) * 0.12;
+            color *= vignette;
+
+            gl_FragColor = vec4(color, 1.0);
+        }
+    `;
+
+    const bgMaterial = new THREE.ShaderMaterial({
+      vertexShader: vertexShader,
+      fragmentShader: fragmentShader,
+      uniforms: shaderUniforms,
+      depthWrite: false,
+      depthTest: false,
+    });
+
+    const bgGeometry = new THREE.PlaneGeometry(30, 30);
+    const bgMesh = new THREE.Mesh(bgGeometry, bgMaterial);
+    bgMesh.position.set(0.0, 0.0, -8.0); // in camera space
+    bgMesh.renderOrder = -10;
+
+    camera.add(bgMesh);
+    return { bgMaterial, bgGeometry };
+  }
+}
+
+// The scene's modules load after the page (the project imports its scene chunk after mount and
+// builds it in a task of its own).
+const startScene = () => {
+  Promise.all([
+    import("three"),
+    import("three/examples/jsm/loaders/GLTFLoader.js"),
+    import("three/examples/jsm/loaders/DRACOLoader.js"),
+  ]).then(([THREE, { GLTFLoader }, { DRACOLoader }]) => {
+    setTimeout(() => {
+      try {
+        initLaocoon(THREE, GLTFLoader, DRACOLoader, document.getElementById("webgl"), story, {
+          onProgress: (p) => loader.setProgress(p),
+          onReady: () => loader.setSceneReady(),
+          onError: sceneFail,
+        });
+      } catch (err) {
+        console.error(err);
+        sceneFail(err);
+      }
+    }, 0);
+  }, sceneFail);
+};
+if (document.readyState === "complete") startScene();
+else window.addEventListener("load", startScene, { once: true });
+</script>
+</body>
+</html>
+<!-- getlayers.ai build 3vv9bvjwvb1qj7uvezdwtcozq -->
