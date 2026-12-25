@@ -54,10 +54,7 @@ r('font-size:10px;font-weight:400;letter-spacing:2px','font-size:14px;font-weigh
 cut('    <main>','    </main>',f'''    <main>
       <section id="slide-1" class="slide s-full">
         <h1 id="s1-title" class="title gl-l" aria-label="Burlington Brotherhood" data-lines="Burlington|Brotherhood"></h1>
-        <div class="s1-row">
-          <p id="s1-p1" class="copy mw-copy col">Neighbors helping young people in Burlington, New Jersey find their potential and build a full, healthy, informed life.</p>
-          <p id="s1-p2" class="copy mw-copy col short-hide">Since 2002 we have carried three keys: college, community and culture. Scroll to see what each one opens.</p>
-        </div>
+        <p id="s1-words" class="copy gl-l"><span>College</span> <span>Culture</span> <span>Community</span></p>
       </section>
       <figure id="slide-2-img"><div class="img-wrap"><img alt="A man in a suit speaking with a group of boys" decoding="async" src="{P}summit.jpg"></div></figure>
       <section id="slide-2" class="slide s-full">
@@ -144,7 +141,7 @@ r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
     {
       const near = (c) => { const d = Math.max(0, 1 - Math.abs(currentScroll - c) / 0.17); return d * d * (3 - 2 * d); };
       const side = (-0.24 * near(0.34) + (sizes.width >= 1280 ? 0.2 : -0.24) * near(0.62) - 0.2 * Math.max(near(0.94), currentScroll > 0.94 ? 1 : 0)) * (sizes.width >= 1024 ? framing.shiftX : 0);
-      camera.setViewOffset(sizes.width, sizes.height, side * sizes.width, 0, sizes.width, sizes.height);
+      camera.setViewOffset(sizes.width, sizes.height, side * sizes.width, -0.07 * sizes.height * (1 - framing.shiftX) * near(0), sizes.width, sizes.height);
     }
 ''')
 

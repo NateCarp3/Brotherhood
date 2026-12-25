@@ -249,6 +249,14 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(max-width:560px){.gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .copy{text-shadow:0 1px 14px rgba(9,32,104,.9)}
 @media(min-width:1280px){#s2-copy{margin-left:calc(25vw + 40px)}#slide-4 .copy{max-width:min(25vw,400px)}}
+/* opening screen: title at the top, three words at the bottom */
+#slide-1{top:92px;bottom:calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between}
+#s1-title{margin-bottom:0}
+#s1-words{font-family:var(--font-display);font-size:clamp(40px,min(12vw,10vh),92px);line-height:1.08;letter-spacing:1px;color:#fff}
+#s1-words span{display:block}
+@media(min-width:768px){#slide-1{top:110px}}
+@media(min-width:1280px){#slide-1{bottom:5vh}#s1-title{font-size:min(116px,8.06vw,14.5vh)}#s1-words{margin-left:60px;font-size:min(112px,7.6vw,12.8vh)}}
+@media(max-height:540px) and (max-width:1279px){#slide-1{top:80px;bottom:16px}#s1-title{font-size:15vh}#s1-words{font-size:13vh;line-height:1.02}}
 </style>
 </head>
 <body>
@@ -287,10 +295,7 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
     <main>
       <section id="slide-1" class="slide s-full">
         <h1 id="s1-title" class="title gl-l" aria-label="Burlington Brotherhood" data-lines="Burlington|Brotherhood"></h1>
-        <div class="s1-row">
-          <p id="s1-p1" class="copy mw-copy col">Neighbors helping young people in Burlington, New Jersey find their potential and build a full, healthy, informed life.</p>
-          <p id="s1-p2" class="copy mw-copy col short-hide">Since 2002 we have carried three keys: college, community and culture. Scroll to see what each one opens.</p>
-        </div>
+        <p id="s1-words" class="copy gl-l"><span>College</span> <span>Culture</span> <span>Community</span></p>
       </section>
       <figure id="slide-2-img"><div class="img-wrap"><img alt="A man in a suit speaking with a group of boys" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/summit.jpg"></div></figure>
       <section id="slide-2" class="slide s-full">
@@ -1114,7 +1119,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
     {
       const near = (c) => { const d = Math.max(0, 1 - Math.abs(currentScroll - c) / 0.17); return d * d * (3 - 2 * d); };
       const side = (-0.24 * near(0.34) + (sizes.width >= 1280 ? 0.2 : -0.24) * near(0.62) - 0.2 * Math.max(near(0.94), currentScroll > 0.94 ? 1 : 0)) * (sizes.width >= 1024 ? framing.shiftX : 0);
-      camera.setViewOffset(sizes.width, sizes.height, side * sizes.width, 0, sizes.width, sizes.height);
+      camera.setViewOffset(sizes.width, sizes.height, side * sizes.width, -0.07 * sizes.height * (1 - framing.shiftX) * near(0), sizes.width, sizes.height);
     }
 
     shaderUniforms.uTime.value = timer.getElapsed();
