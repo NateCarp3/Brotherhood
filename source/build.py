@@ -74,6 +74,32 @@ cut('    <main>','    </main>',f'''    <main>
 r('<canvas id="webgl" aria-hidden="true"></canvas>\n</div>','<canvas id="webgl" aria-hidden="true"></canvas>\n</div>\n'+read('after.html').replace('IMG/',P).replace('LOGO',logo))
 r('<div id="story">','<div id="story"><span id="top"></span>')
 r('{ range: SLIDE_RANGES.bronze, ...slideEls("slide-1") }','{ range: SLIDE_RANGES.bronze, ...slideEls("slide-1"), image: document.getElementById("slide-1-img") }')
+# story timing: each chapter follows the last with almost no empty scroll, and the College pictures arrive one by one
+r('#story{min-height:900vh}','#story{min-height:720vh}')
+r('{ bronze: [-0.1, 0.12], marble: [0.28, 0.4], fluid: [0.56, 0.68], digital: [0.84, 1.05] }','{ bronze: [-0.1, 0.12], marble: [0.14, 0.5], fluid: [0.52, 0.7], digital: [0.72, 1.05] }')
+r('const NAV_TARGETS = [0.0, 0.34, 0.62, 0.94];','''const NAV_TARGETS = [0.0, 0.38, 0.61, 0.92];
+const PICTURES_AT = [0.14, 0.215, 0.29];
+// Chapter weights for the camera: they cross-fade, so one chapter's framing always blends straight into the next.
+const ramp = (s, a, b) => { const t = Math.max(0, Math.min(1, (s - a) / (b - a))); return t * t * (3 - 2 * t); };
+const weights = (s) => {
+  const a = ramp(s, 0.08, 0.17), b = ramp(s, 0.47, 0.55), c = ramp(s, 0.67, 0.75);
+  return { open: 1 - a, coll: a - b, comm: b - c, cult: c };
+};
+// Orbit position per scroll position: turns quickly between chapters and slowly while there is something to read.
+const ORBIT = [[0, 0], [0.08, 0.04], [0.17, 0.31], [0.47, 0.39], [0.55, 0.58], [0.67, 0.66], [0.75, 0.88], [1, 1]];
+const orbit = (s) => {
+  const x = Math.max(0, Math.min(1, s)), i = Math.max(1, ORBIT.findIndex((k) => k[0] >= x)), [a, u] = ORBIT[i - 1], [b, v] = ORBIT[i];
+  return u + (v - u) * (x - a) / (b - a);
+};''')
+r('const dashProgress = (s, i) => Math.max(0, Math.min(1, (s - i * 0.25) / 0.25));','const DASHES = [0, 0.13, 0.51, 0.71, 1];\nconst dashProgress = (s, i) => Math.max(0, Math.min(1, (s - DASHES[i]) / (DASHES[i + 1] - DASHES[i])));')
+r('/* ============================================================ grid dots + story dashes */','''const pictures = [...document.querySelectorAll("#slide-2-img .img-wrap")];
+listeners.add((scroll) => {
+  const here = isActive(scroll, SLIDE_RANGES.marble) && slidesOpen;
+  pictures.forEach((e, i) => e.classList.toggle("on", here && scroll >= PICTURES_AT[i]));
+});
+
+/* ============================================================ grid dots + story dashes */''')
+r('Math.min(1.0, currentScroll / 0.28)','Math.min(1.0, orbit(currentScroll) / 0.28)')
 # phone menu
 cut('  <ol class="mp-list">','</nav>\n\n<script>','''  <ol class="mp-list">
     <li class="mp-item"><a class="mp-link" href="#slide-2" data-chapter="1"><span class="mp-label">College</span></a></li>
@@ -127,7 +153,7 @@ r('    // Sparks: rise, sway','''    // Keys sway on the ring, more while scroll
     {
       const time = timer.getElapsed();
       const v = Math.min(1, Math.abs(targetScroll - currentScroll) * 5);
-      const chapter = Math.round(currentScroll * 3) - 1;
+      const chapter = Math.round(orbit(currentScroll) * 3) - 1;
       keys.forEach((k, i) => {
         const sway = reduced() ? 0 : Math.sin(time * 0.9 + i * 1.7) * (0.025 + v * 0.09);
         k.group.rotation.z = k.z + sway;
@@ -141,27 +167,26 @@ r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
 
     // Wide screens: slide the picture sideways so the keys clear each chapter's text
     {
-      const near = (c) => { const d = Math.max(0, 1 - Math.abs(currentScroll - c) / 0.17); return d * d * (3 - 2 * d); };
-      const side = (-0.24 * near(0.34) + (sizes.width >= 1280 ? 0.2 : -0.24) * near(0.62) - 0.2 * Math.max(near(0.94), currentScroll > 0.94 ? 1 : 0)) * (sizes.width >= 1024 ? framing.shiftX : 0);
+      const { open, coll, comm, cult } = weights(currentScroll), W = sizes.width, H = sizes.height;
+      const side = (-0.24 * coll + (W >= 1280 ? 0.2 : -0.24) * comm - 0.2 * cult) * (W >= 1024 ? framing.shiftX : 0);
       // Opening screen: make room for the group photo. Landscape moves the keys right; portrait fits them between title and photo.
       // College does the same for its three pictures.
-      const open = near(0), coll = near(0.34), W = sizes.width, H = sizes.height;
       let zoom = 1, ox = side * W, oy = 0;
       if (open > 0) {
-        if (W / H >= 1.3) { ox -= (W >= 1280 ? 0.2 : 0.13) * W * open; if (W < 1280) zoom = 1 - 0.16 * open; }
+        if (W / H >= 1.3) { ox -= (W >= 1280 ? 0.2 : 0.13) * W * open; if (W < 1280) zoom -= 0.16 * open; }
         else {
           const top = titleEl.getBoundingClientRect().bottom, room = photoEl.offsetTop + photoEl.offsetHeight * 0.1 - top;
           const fit = Math.min(1, room * 0.94 / (0.46 * H));
-          zoom = 1 - (1 - fit) * open;
-          oy = (H / 2 - 0.057 * H * fit - (top + room / 2)) * open;
+          zoom -= (1 - fit) * open;
+          oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * open;
         }
       }
       if (coll > 0) {
         if (W / H < 1.3) {
-          const top = collEl.offsetTop + collEl.offsetHeight, room = collTitle.getBoundingClientRect().top - top;
+          const top = Math.max(...collPics.map((e) => e.offsetTop + e.offsetHeight * 0.95)), room = collTitle.getBoundingClientRect().top - top;
           const fit = Math.min(1, room * 0.94 / (0.52 * H));
-          zoom = 1 - (1 - fit) * coll;
-          oy = (H / 2 - 0.057 * H * fit - (top + room / 2)) * coll;
+          zoom -= (1 - fit) * coll;
+          oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * coll;
         } else if (W < 1024) ox -= 0.2 * W * coll;
       }
       camera.zoom = zoom;
@@ -185,10 +210,10 @@ r('colors[i * 3 + 1] = 0.4 + Math.random() * 0.15;\n        colors[i * 3 + 2] = 
 r('new THREE.DirectionalLight("#e3f2ff", 10.0)','new THREE.DirectionalLight("#ffb63a", 2.6)')
 
 # Motion runs on elapsed time, not frame count, and the camera always stays on its circle around the keys
-r('  current += (target - current) * 0.025;','  const tn = performance.now(), dt = Math.min(1, (tn - lastTick) / 1000); lastTick = tn;\n  current += (target - current) * (1 - Math.pow(0.975, dt * 60));')
+r('  current += (target - current) * 0.025;','  const tn = performance.now(), dt = Math.min(1, (tn - lastTick) / 1000); lastTick = tn;\n  current += (target - current) * (1 - Math.pow(0.96, dt * 60));')
 r('let target = 0, current = 0;','let target = 0, current = 0, lastTick = performance.now();')
-r('    const phi = currentScroll * Math.PI * 2.0;','    camScroll += (currentScroll - camScroll) * (1 - Math.pow(0.975, Math.min(1, deltaTime) * 60));\n    const phi = camScroll * Math.PI * 2.0;')
-r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img"),\n    collEl = document.getElementById("slide-2-img"), collTitle = document.getElementById("s2-title");\n  let camScroll = 0;')
+r('    const phi = currentScroll * Math.PI * 2.0;','    camScroll += (orbit(currentScroll) - camScroll) * (1 - Math.pow(0.96, Math.min(1, deltaTime) * 60));\n    const phi = camScroll * Math.PI * 2.0;')
+r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img"),\n    collPics = [...document.querySelectorAll("#slide-2-img .img-wrap")], collTitle = document.getElementById("s2-title");\n  let camScroll = 0;')
 r('camera.position.lerp(targetPos, 0.025);','camera.position.copy(targetPos);')
 r('Math.sin(currentScroll * Math.PI)','Math.sin(camScroll * Math.PI)',2)
 (HERE.parent/'index.html').write_text(s,encoding='utf-8',newline='\n')
