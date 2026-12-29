@@ -56,6 +56,7 @@ cut('    <main>','    </main>',f'''    <main>
         <h1 id="s1-title" class="title gl-l" aria-label="Burlington Brotherhood" data-lines="Burlington|Brotherhood"></h1>
         <p id="s1-words" class="copy gl-l"><span>College</span> <span>Culture</span> <span>Community</span></p>
       </section>
+      <figure id="slide-1-img"><div class="img-wrap"><img alt="Group portrait of the Burlington Brotherhood: fourteen men in suits, six seated and eight standing" decoding="async" src="{P}BB_FormalGroup.jpg"></div></figure>
       <figure id="slide-2-img"><div class="img-wrap"><img alt="A man in a suit speaking with a group of boys" decoding="async" src="{P}summit.jpg"></div></figure>
       <section id="slide-2" class="slide s-full">
         <h2 id="s2-title" class="title gl-l" aria-label="College" data-lines="College"></h2>
@@ -72,6 +73,7 @@ cut('    <main>','    </main>',f'''    <main>
 ''')
 r('<canvas id="webgl" aria-hidden="true"></canvas>\n</div>','<canvas id="webgl" aria-hidden="true"></canvas>\n</div>\n'+read('after.html').replace('IMG/',P).replace('LOGO',logo))
 r('<div id="story">','<div id="story"><span id="top"></span>')
+r('{ range: SLIDE_RANGES.bronze, ...slideEls("slide-1") }','{ range: SLIDE_RANGES.bronze, ...slideEls("slide-1"), image: document.getElementById("slide-1-img") }')
 # phone menu
 cut('  <ol class="mp-list">','</nav>\n\n<script>','''  <ol class="mp-list">
     <li class="mp-item"><a class="mp-link" href="#slide-2" data-chapter="1"><span class="mp-label">College</span></a></li>
@@ -90,7 +92,7 @@ cut('<script>\n/* ============================================================ t
 setTimeout(function(){ if(window.lenis) return; var l=document.getElementById("loader"); if(l) l.remove();
   document.querySelectorAll(".ir").forEach(function(e){e.classList.add("on")});
   document.getElementById("s1-title").textContent="Burlington Brotherhood";
-  document.querySelectorAll("#slide-1 .copy").forEach(function(e){e.classList.add("on")});
+  document.querySelectorAll("#slide-1 .copy,#slide-1-img").forEach(function(e){e.classList.add("on")});
   document.getElementById("story").style.minHeight="100vh"; },9000);
 </script>
 
@@ -141,7 +143,20 @@ r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
     {
       const near = (c) => { const d = Math.max(0, 1 - Math.abs(currentScroll - c) / 0.17); return d * d * (3 - 2 * d); };
       const side = (-0.24 * near(0.34) + (sizes.width >= 1280 ? 0.2 : -0.24) * near(0.62) - 0.2 * Math.max(near(0.94), currentScroll > 0.94 ? 1 : 0)) * (sizes.width >= 1024 ? framing.shiftX : 0);
-      camera.setViewOffset(sizes.width, sizes.height, side * sizes.width, -0.07 * sizes.height * (1 - framing.shiftX) * near(0), sizes.width, sizes.height);
+      // Opening screen: make room for the group photo. Landscape moves the keys right; portrait fits them between title and photo.
+      const open = near(0), W = sizes.width, H = sizes.height;
+      let zoom = 1, ox = side * W, oy = 0;
+      if (open > 0) {
+        if (W / H >= 1.3) { ox -= (W >= 1280 ? 0.2 : 0.13) * W * open; if (W < 1280) zoom = 1 - 0.16 * open; }
+        else {
+          const top = titleEl.getBoundingClientRect().bottom, room = photoEl.offsetTop - top;
+          const fit = Math.min(1, room * 0.94 / (0.46 * H));
+          zoom = 1 - (1 - fit) * open;
+          oy = (H / 2 - 0.057 * H * fit - (top + room / 2)) * open;
+        }
+      }
+      camera.zoom = zoom;
+      camera.setViewOffset(W, H, ox, oy, W, H);
     }
 ''')
 
@@ -164,7 +179,7 @@ r('new THREE.DirectionalLight("#e3f2ff", 10.0)','new THREE.DirectionalLight("#ff
 r('  current += (target - current) * 0.025;','  const tn = performance.now(), dt = Math.min(1, (tn - lastTick) / 1000); lastTick = tn;\n  current += (target - current) * (1 - Math.pow(0.975, dt * 60));')
 r('let target = 0, current = 0;','let target = 0, current = 0, lastTick = performance.now();')
 r('    const phi = currentScroll * Math.PI * 2.0;','    camScroll += (currentScroll - camScroll) * (1 - Math.pow(0.975, Math.min(1, deltaTime) * 60));\n    const phi = camScroll * Math.PI * 2.0;')
-r('  let modelInScene = false;','  let modelInScene = false;\n  let camScroll = 0;')
+r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img");\n  let camScroll = 0;')
 r('camera.position.lerp(targetPos, 0.025);','camera.position.copy(targetPos);')
 r('Math.sin(currentScroll * Math.PI)','Math.sin(camScroll * Math.PI)',2)
 (HERE.parent/'index.html').write_text(s,encoding='utf-8',newline='\n')
