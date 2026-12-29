@@ -55,15 +55,32 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 #slide-1-img img{object-position:50% 40%}
 @media(max-aspect-ratio:129/100){#slide-1 #s1-words{font-size:var(--w1);line-height:1.08}}
 @media(min-width:768px) and (max-aspect-ratio:129/100){#slide-1-img{--pw:min(680px,84vw);left:calc(50vw - var(--pw)/2);width:var(--pw);height:min(calc(var(--pw)*.67),34vh)}}
-@media(min-aspect-ratio:13/10){#slide-1-img{--pw:min(calc(52vw - 130px),900px,calc((96vh - 110px - var(--t)*1.05)/.67));--ph:calc(var(--pw)*.67);left:calc(71vw - var(--pw));width:var(--pw);height:var(--ph);bottom:auto;top:max(calc(110px + var(--t)*1.05),calc(58vh - var(--ph)/2))}#slide-1{z-index:3}#slide-1 #s1-title{font-size:var(--t);white-space:nowrap}#s1-title br{display:none}:root{--t:min(116px,6.3vw,14.5vh)}}
+@media(min-aspect-ratio:13/10){#slide-1-img{--pw:min(calc(52vw - 130px),900px,calc((96vh - 110px - var(--t)*1.05)/.67));--ph:calc(var(--pw)*.67);left:calc(71vw - var(--pw));width:var(--pw);height:var(--ph);bottom:auto;top:max(calc(110px + var(--t)*.95),calc(58vh - var(--ph)/2))}#slide-1{z-index:3}#slide-1 #s1-title{font-size:var(--t);white-space:nowrap}#s1-title br{display:none}:root{--t:min(116px,6.3vw,14.5vh)}}
 @media(min-aspect-ratio:13/10) and (max-width:1279px){#slide-1-img{--pw:min(50vw,calc((96vh - 110px - var(--t)*1.05)/.67));left:calc(68.5vw - var(--pw));top:max(calc(110px + var(--t)*1.05),calc(48vh - var(--ph)/2))}:root{--t:min(5.9vw,14.5vh)}#slide-1 #s1-words{font-size:min(5vw,11vh)}}
 @media(min-aspect-ratio:13/10) and (max-height:540px) and (max-width:1279px){:root{--t:min(5.3vw,14.5vh)}#slide-1-img{--pw:min(40vw,80vh);top:calc(76px + var(--t))}}
-/* College: three pictures, spaced out, each fading in on its own with the same soft edges as the group photo */
-#slide-2-img{top:0;left:0;width:100%;height:100%;aspect-ratio:auto;overflow:visible;clip-path:none;opacity:1}
-#slide-2-img .img-wrap{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);opacity:0;transform:translateY(28px);transition:opacity 900ms var(--ease-css),transform 1100ms var(--ease-expo);-webkit-mask:var(--fx),var(--fy);-webkit-mask-composite:source-in;mask:var(--fx),var(--fy);mask-composite:intersect}
-#slide-2-img .img-wrap.on{opacity:1;transform:none}
-#slide-2-img .g1 img{object-position:32% 30%}#slide-2-img .g2 img{object-position:50% 45%}#slide-2-img .g3 img{object-position:50% 20%}
+/* College, Community and Culture: three pictures each, spaced out, fading in one by one with the same soft edges as the group photo */
+.slide{z-index:3}
+.pics{pointer-events:none;position:fixed;inset:0;z-index:2}
+.pics .img-wrap{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);opacity:0;transform:translateY(28px);transition:opacity 900ms var(--ease-css),transform 1100ms var(--ease-expo);-webkit-mask:var(--fx),var(--fy);-webkit-mask-composite:source-in;mask:var(--fx),var(--fy);mask-composite:intersect}
+.pics .img-wrap.on{opacity:1;transform:none}
+#pics-2 .g1 img{object-position:32% 30%}#pics-2 .g2 img{object-position:50% 45%}#pics-2 .g3 img{object-position:50% 20%}
+#pics-3 .g1 img{object-position:50% 25%}#pics-3 .g2 img{object-position:74% 50%}#pics-3 .g3 img{object-position:50% 40%}
+#pics-4 img{object-position:50% 25%}
 .g1{--x:1vw;--y:78px;--w:62vw;--h:18vh}.g2{--x:62vw;--y:calc(78px + 8vh);--w:36vw;--h:23vh}.g3{--x:6vw;--y:calc(78px + 19.5vh);--w:56vw;--h:18vh}
-@media(min-aspect-ratio:13/10){.g1{--x:3vw;--y:84px;--w:33vw;--h:27vh}.g2{--x:38vw;--y:22vh;--w:18vw;--h:36vh}.g3{--x:6vw;--y:41vh;--w:29vw;--h:26vh}}
-@media(min-aspect-ratio:13/10) and (max-height:540px){.g1{--x:1vw;--y:76px;--w:26vw;--h:38vh}.g2{--x:29vw;--y:76px;--w:13vw;--h:38vh}.g3{--x:44vw;--y:76px;--w:20vw;--h:38vh}}
-@media(min-width:1280px) and (min-aspect-ratio:13/10){.g1{--x:2.5vw;--y:80px;--w:30vw;--h:min(20vw,38vh)}.g2{--x:5vw;--y:52vh;--w:min(18vw,40vh);--h:45vh}.g3{--x:37vw;--y:88px;--w:min(25vw,54vh);--h:min(18vw,35vh)}}
+#pics-4 .g1{--x:1vw;--y:80px;--w:34vw;--h:24vh}#pics-4 .g2{--x:33vw;--y:calc(80px + 7vh);--w:34vw;--h:24vh}#pics-4 .g3{--x:65vw;--y:calc(80px + 1vh);--w:34vw;--h:24vh}
+@media(min-aspect-ratio:13/10){.g1{--x:3vw;--y:84px;--w:33vw;--h:27vh}.g2{--x:38vw;--y:22vh;--w:18vw;--h:36vh}.g3{--x:6vw;--y:41vh;--w:29vw;--h:26vh}
+#pics-4 .img-wrap{--w:min(19vw,27vh);--h:40vh}#pics-4 .g1{--x:3vw;--y:84px}#pics-4 .g2{--x:22vw;--y:25vh}#pics-4 .g3{--x:41vw;--y:13vh}}
+@media(min-aspect-ratio:13/10) and (max-height:540px){.g1{--x:1vw;--y:76px;--w:26vw;--h:38vh}.g2{--x:29vw;--y:76px;--w:13vw;--h:38vh}.g3{--x:44vw;--y:76px;--w:20vw;--h:38vh}
+#pics-4 .img-wrap{--w:14vw;--h:38vh;--y:76px}#pics-4 .g1{--x:3vw}#pics-4 .g2{--x:23vw}#pics-4 .g3{--x:43vw}}
+@media(min-width:1280px) and (min-aspect-ratio:13/10){.g1{--x:2.5vw;--y:80px;--w:30vw;--h:min(20vw,38vh)}.g2{--x:5vw;--y:52vh;--w:min(18vw,40vh);--h:45vh}.g3{--x:37vw;--y:88px;--w:min(25vw,54vh);--h:min(18vw,35vh)}
+#pics-3 .g1{--x:45vw;--y:80px;--w:26vw;--h:min(19vw,38vh)}#pics-3 .g2{--x:73vw;--y:calc(80px + 6vh);--w:25vw;--h:min(17vw,34vh)}#pics-3 .g3{--x:82.5vw;--y:72vh;--w:17vw;--h:26vh}
+#pics-4 .img-wrap{--w:min(16vw,29vh);--h:42vh}#pics-4 .g1{--x:7vw;--y:78px}#pics-4 .g2{--x:29vw;--y:calc(78px + 3vh)}#pics-4 .g3{--x:5vw;--y:55vh}}
+/* opening lettering: engraved capitals in the same gold as the keys */
+:root{--gold:linear-gradient(180deg,#ffeeb5 16%,#f4b941 38%,#bd7716 55%,#ffd672 63%,#d8932a 80%,#a5640f 94%)}
+#slide-1 #s1-title,#slide-1 #s1-words{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:700;letter-spacing:0;text-shadow:none;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 9px #06154acc)}
+#slide-1 #s1-title{font-size:min(10.6vw,8vh,76px);line-height:1.12}
+#slide-1 #s1-words{font-size:calc(var(--w1)*.86);line-height:1.24}
+#s1-title .ch,#s1-words span{padding-block:.12em;margin-block:-.12em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+#s1-words span{width:max-content}
+@media(min-aspect-ratio:13/10){#slide-1 #s1-title{font-size:calc(var(--t)*.71);line-height:1.2}#slide-1 #s1-words{font-size:min(3.9vw,8.4vh)}}
+@media(min-width:1280px) and (min-aspect-ratio:13/10){#slide-1 #s1-words{font-size:min(70px,4.75vw,7.4vh)}}

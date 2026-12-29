@@ -10,7 +10,7 @@
 <!-- Built on the GetLayers template "Laocoön" (portable HTML). The horse is replaced by a key ring modelled in code; the scene, orbit, shader and chapter motion are the template's. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Italiana&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
 <script type="importmap">
 {
   "imports": {
@@ -48,7 +48,7 @@ body{background:var(--stage);color:var(--ink);font-family:var(--font-sans);overf
 /* Reduced motion: react-spring's skipAnimation — every spring jumps to its end state. */
 html.rm *,html.rm *::before,html.rm *::after{transition-duration:0s!important;transition-delay:0s!important}
 
-#story{min-height:720vh}
+#story{min-height:800vh}
 
 /* ============================================================ loader */
 #loader{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:var(--stage)}
@@ -264,18 +264,35 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 #slide-1-img img{object-position:50% 40%}
 @media(max-aspect-ratio:129/100){#slide-1 #s1-words{font-size:var(--w1);line-height:1.08}}
 @media(min-width:768px) and (max-aspect-ratio:129/100){#slide-1-img{--pw:min(680px,84vw);left:calc(50vw - var(--pw)/2);width:var(--pw);height:min(calc(var(--pw)*.67),34vh)}}
-@media(min-aspect-ratio:13/10){#slide-1-img{--pw:min(calc(52vw - 130px),900px,calc((96vh - 110px - var(--t)*1.05)/.67));--ph:calc(var(--pw)*.67);left:calc(71vw - var(--pw));width:var(--pw);height:var(--ph);bottom:auto;top:max(calc(110px + var(--t)*1.05),calc(58vh - var(--ph)/2))}#slide-1{z-index:3}#slide-1 #s1-title{font-size:var(--t);white-space:nowrap}#s1-title br{display:none}:root{--t:min(116px,6.3vw,14.5vh)}}
+@media(min-aspect-ratio:13/10){#slide-1-img{--pw:min(calc(52vw - 130px),900px,calc((96vh - 110px - var(--t)*1.05)/.67));--ph:calc(var(--pw)*.67);left:calc(71vw - var(--pw));width:var(--pw);height:var(--ph);bottom:auto;top:max(calc(110px + var(--t)*.95),calc(58vh - var(--ph)/2))}#slide-1{z-index:3}#slide-1 #s1-title{font-size:var(--t);white-space:nowrap}#s1-title br{display:none}:root{--t:min(116px,6.3vw,14.5vh)}}
 @media(min-aspect-ratio:13/10) and (max-width:1279px){#slide-1-img{--pw:min(50vw,calc((96vh - 110px - var(--t)*1.05)/.67));left:calc(68.5vw - var(--pw));top:max(calc(110px + var(--t)*1.05),calc(48vh - var(--ph)/2))}:root{--t:min(5.9vw,14.5vh)}#slide-1 #s1-words{font-size:min(5vw,11vh)}}
 @media(min-aspect-ratio:13/10) and (max-height:540px) and (max-width:1279px){:root{--t:min(5.3vw,14.5vh)}#slide-1-img{--pw:min(40vw,80vh);top:calc(76px + var(--t))}}
-/* College: three pictures, spaced out, each fading in on its own with the same soft edges as the group photo */
-#slide-2-img{top:0;left:0;width:100%;height:100%;aspect-ratio:auto;overflow:visible;clip-path:none;opacity:1}
-#slide-2-img .img-wrap{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);opacity:0;transform:translateY(28px);transition:opacity 900ms var(--ease-css),transform 1100ms var(--ease-expo);-webkit-mask:var(--fx),var(--fy);-webkit-mask-composite:source-in;mask:var(--fx),var(--fy);mask-composite:intersect}
-#slide-2-img .img-wrap.on{opacity:1;transform:none}
-#slide-2-img .g1 img{object-position:32% 30%}#slide-2-img .g2 img{object-position:50% 45%}#slide-2-img .g3 img{object-position:50% 20%}
+/* College, Community and Culture: three pictures each, spaced out, fading in one by one with the same soft edges as the group photo */
+.slide{z-index:3}
+.pics{pointer-events:none;position:fixed;inset:0;z-index:2}
+.pics .img-wrap{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);opacity:0;transform:translateY(28px);transition:opacity 900ms var(--ease-css),transform 1100ms var(--ease-expo);-webkit-mask:var(--fx),var(--fy);-webkit-mask-composite:source-in;mask:var(--fx),var(--fy);mask-composite:intersect}
+.pics .img-wrap.on{opacity:1;transform:none}
+#pics-2 .g1 img{object-position:32% 30%}#pics-2 .g2 img{object-position:50% 45%}#pics-2 .g3 img{object-position:50% 20%}
+#pics-3 .g1 img{object-position:50% 25%}#pics-3 .g2 img{object-position:74% 50%}#pics-3 .g3 img{object-position:50% 40%}
+#pics-4 img{object-position:50% 25%}
 .g1{--x:1vw;--y:78px;--w:62vw;--h:18vh}.g2{--x:62vw;--y:calc(78px + 8vh);--w:36vw;--h:23vh}.g3{--x:6vw;--y:calc(78px + 19.5vh);--w:56vw;--h:18vh}
-@media(min-aspect-ratio:13/10){.g1{--x:3vw;--y:84px;--w:33vw;--h:27vh}.g2{--x:38vw;--y:22vh;--w:18vw;--h:36vh}.g3{--x:6vw;--y:41vh;--w:29vw;--h:26vh}}
-@media(min-aspect-ratio:13/10) and (max-height:540px){.g1{--x:1vw;--y:76px;--w:26vw;--h:38vh}.g2{--x:29vw;--y:76px;--w:13vw;--h:38vh}.g3{--x:44vw;--y:76px;--w:20vw;--h:38vh}}
-@media(min-width:1280px) and (min-aspect-ratio:13/10){.g1{--x:2.5vw;--y:80px;--w:30vw;--h:min(20vw,38vh)}.g2{--x:5vw;--y:52vh;--w:min(18vw,40vh);--h:45vh}.g3{--x:37vw;--y:88px;--w:min(25vw,54vh);--h:min(18vw,35vh)}}
+#pics-4 .g1{--x:1vw;--y:80px;--w:34vw;--h:24vh}#pics-4 .g2{--x:33vw;--y:calc(80px + 7vh);--w:34vw;--h:24vh}#pics-4 .g3{--x:65vw;--y:calc(80px + 1vh);--w:34vw;--h:24vh}
+@media(min-aspect-ratio:13/10){.g1{--x:3vw;--y:84px;--w:33vw;--h:27vh}.g2{--x:38vw;--y:22vh;--w:18vw;--h:36vh}.g3{--x:6vw;--y:41vh;--w:29vw;--h:26vh}
+#pics-4 .img-wrap{--w:min(19vw,27vh);--h:40vh}#pics-4 .g1{--x:3vw;--y:84px}#pics-4 .g2{--x:22vw;--y:25vh}#pics-4 .g3{--x:41vw;--y:13vh}}
+@media(min-aspect-ratio:13/10) and (max-height:540px){.g1{--x:1vw;--y:76px;--w:26vw;--h:38vh}.g2{--x:29vw;--y:76px;--w:13vw;--h:38vh}.g3{--x:44vw;--y:76px;--w:20vw;--h:38vh}
+#pics-4 .img-wrap{--w:14vw;--h:38vh;--y:76px}#pics-4 .g1{--x:3vw}#pics-4 .g2{--x:23vw}#pics-4 .g3{--x:43vw}}
+@media(min-width:1280px) and (min-aspect-ratio:13/10){.g1{--x:2.5vw;--y:80px;--w:30vw;--h:min(20vw,38vh)}.g2{--x:5vw;--y:52vh;--w:min(18vw,40vh);--h:45vh}.g3{--x:37vw;--y:88px;--w:min(25vw,54vh);--h:min(18vw,35vh)}
+#pics-3 .g1{--x:45vw;--y:80px;--w:26vw;--h:min(19vw,38vh)}#pics-3 .g2{--x:73vw;--y:calc(80px + 6vh);--w:25vw;--h:min(17vw,34vh)}#pics-3 .g3{--x:82.5vw;--y:72vh;--w:17vw;--h:26vh}
+#pics-4 .img-wrap{--w:min(16vw,29vh);--h:42vh}#pics-4 .g1{--x:7vw;--y:78px}#pics-4 .g2{--x:29vw;--y:calc(78px + 3vh)}#pics-4 .g3{--x:5vw;--y:55vh}}
+/* opening lettering: engraved capitals in the same gold as the keys */
+:root{--gold:linear-gradient(180deg,#ffeeb5 16%,#f4b941 38%,#bd7716 55%,#ffd672 63%,#d8932a 80%,#a5640f 94%)}
+#slide-1 #s1-title,#slide-1 #s1-words{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:700;letter-spacing:0;text-shadow:none;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 9px #06154acc)}
+#slide-1 #s1-title{font-size:min(10.6vw,8vh,76px);line-height:1.12}
+#slide-1 #s1-words{font-size:calc(var(--w1)*.86);line-height:1.24}
+#s1-title .ch,#s1-words span{padding-block:.12em;margin-block:-.12em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+#s1-words span{width:max-content}
+@media(min-aspect-ratio:13/10){#slide-1 #s1-title{font-size:calc(var(--t)*.71);line-height:1.2}#slide-1 #s1-words{font-size:min(3.9vw,8.4vh)}}
+@media(min-width:1280px) and (min-aspect-ratio:13/10){#slide-1 #s1-words{font-size:min(70px,4.75vw,7.4vh)}}
 </style>
 </head>
 <body>
@@ -317,15 +334,17 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
         <p id="s1-words" class="copy gl-l"><span>College</span> <span>Culture</span> <span>Community</span></p>
       </section>
       <figure id="slide-1-img"><div class="img-wrap"><img alt="Group portrait of the Burlington Brotherhood: fourteen men in suits, six seated and eight standing" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/BB_FormalGroup.jpg"></div></figure>
-      <figure id="slide-2-img"><div class="img-wrap g1"><img alt="Graduates in red caps and gowns on stage" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/scholarships.jpg"></div><div class="img-wrap g2"><img alt="Smiling young man in glasses, a dark jacket and a bow tie" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/1151.jpeg"></div><div class="img-wrap g3"><img alt="Graduate in a blue cap and gown with a man in a suit beside him" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/mentoring.jpg"></div></figure>
+      <figure id="pics-2" class="pics"><div class="img-wrap g1"><img alt="Graduates in red caps and gowns on stage" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/scholarships.jpg"></div><div class="img-wrap g2"><img alt="Smiling young man in glasses, a dark jacket and a bow tie" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/1151.jpeg"></div><div class="img-wrap g3"><img alt="Graduate in a blue cap and gown with a man in a suit beside him" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/mentoring.jpg"></div></figure>
       <section id="slide-2" class="slide s-full">
         <h2 id="s2-title" class="title gl-l" aria-label="College" data-lines="College"></h2>
         <p id="s2-copy" class="copy gl-l mw-copy s2-copy mw-lg col">A college education opens doors that would otherwise stay closed. Our scholarship program helps young people walk through them.</p>
       </section>
+      <figure id="pics-3" class="pics"><div class="img-wrap g1"><img alt="Five adults, one holding a small child, in front of a crowd at a Christmas event" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/christmas.jpg"></div><div class="img-wrap g2"><img alt="A man in a suit speaking with a group of boys" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/summit.jpg"></div><div class="img-wrap g3"><img alt="Young people raking and bagging leaves together" decoding="async" src="https://burlingtonbrotherhood.com/images/bbh/cleanup.jpg"></div></figure>
       <section id="slide-3" class="slide s-inset col">
         <h2 class="title nowrap" aria-label="Community" data-lines="Community"></h2>
         <p class="copy mw-copy mw-lg mw-none">Our support network, our pool of inspiration, and our chance to serve and encourage one another.</p>
       </section>
+      <figure id="pics-4" class="pics"><div class="img-wrap g1"><img alt="A singer in a shimmering blue shirt performing on stage" decoding="async" src="https://burlingtonbrotherhood.com/images/gallery/g22.JPG"></div><div class="img-wrap g2"><img alt="A smiling couple in front of festival tents" decoding="async" src="https://burlingtonbrotherhood.com/images/gallery/g02.JPG"></div><div class="img-wrap g3"><img alt="A smiling man in a white straw hat" decoding="async" src="https://burlingtonbrotherhood.com/images/gallery/g01.JPG"></div></figure>
       <section id="slide-4" class="slide s-inset">
         <h2 class="title" aria-label="Culture" data-lines="Culture"></h2>
         <p class="copy mw-copy mw-lg mw-none">Culture shapes our values, our hopes and the way we see the world. Every summer we celebrate it together on the riverfront.</p>
@@ -493,23 +512,23 @@ const unlockScroll = () => {
 };
 
 /* ============================================================ the story driver */
-const SLIDE_RANGES = { bronze: [-0.1, 0.12], marble: [0.14, 0.5], fluid: [0.52, 0.7], digital: [0.72, 1.05] };
-const NAV_TARGETS = [0.0, 0.38, 0.61, 0.92];
-const PICTURES_AT = [0.14, 0.215, 0.29];
+const SLIDE_RANGES = { bronze: [-0.1, 0.11], marble: [0.125, 0.41], fluid: [0.425, 0.7], digital: [0.715, 1.05] };
+const NAV_TARGETS = [0.0, 0.33, 0.62, 0.92];
+const PICTURE_STEP = 0.065; // scroll between one picture and the next
 // Chapter weights for the camera: they cross-fade, so one chapter's framing always blends straight into the next.
 const ramp = (s, a, b) => { const t = Math.max(0, Math.min(1, (s - a) / (b - a))); return t * t * (3 - 2 * t); };
 const weights = (s) => {
-  const a = ramp(s, 0.08, 0.17), b = ramp(s, 0.47, 0.55), c = ramp(s, 0.67, 0.75);
+  const a = ramp(s, 0.07, 0.15), b = ramp(s, 0.385, 0.46), c = ramp(s, 0.675, 0.75);
   return { open: 1 - a, coll: a - b, comm: b - c, cult: c };
 };
 // Orbit position per scroll position: turns quickly between chapters and slowly while there is something to read.
-const ORBIT = [[0, 0], [0.08, 0.04], [0.17, 0.31], [0.47, 0.39], [0.55, 0.58], [0.67, 0.66], [0.75, 0.88], [1, 1]];
+const ORBIT = [[0, 0], [0.07, 0.04], [0.15, 0.31], [0.385, 0.39], [0.46, 0.58], [0.675, 0.66], [0.75, 0.88], [1, 1]];
 const orbit = (s) => {
   const x = Math.max(0, Math.min(1, s)), i = Math.max(1, ORBIT.findIndex((k) => k[0] >= x)), [a, u] = ORBIT[i - 1], [b, v] = ORBIT[i];
   return u + (v - u) * (x - a) / (b - a);
 };
 const isActive = (s, [a, b]) => s >= a && s <= b;
-const DASHES = [0, 0.13, 0.51, 0.71, 1];
+const DASHES = [0, 0.12, 0.42, 0.71, 1];
 const dashProgress = (s, i) => Math.max(0, Math.min(1, (s - DASHES[i]) / (DASHES[i + 1] - DASHES[i])));
 const dotTop = (s, i) => {
   const startY = ((i * 17) % 80) + 10;
@@ -641,7 +660,7 @@ const slideEls = (id) => {
 };
 const slides = [
   { range: SLIDE_RANGES.bronze, ...slideEls("slide-1"), image: document.getElementById("slide-1-img") },
-  { range: SLIDE_RANGES.marble, ...slideEls("slide-2"), image: document.getElementById("slide-2-img") },
+  { range: SLIDE_RANGES.marble, ...slideEls("slide-2") },
   { range: SLIDE_RANGES.fluid, ...slideEls("slide-3") },
   { range: SLIDE_RANGES.digital, ...slideEls("slide-4") },
 ].map((s) => ({ ...s, active: false, played: false }));
@@ -666,11 +685,12 @@ listeners.add((scroll) => {
   }
 });
 
-const pictures = [...document.querySelectorAll("#slide-2-img .img-wrap")];
-listeners.add((scroll) => {
-  const here = isActive(scroll, SLIDE_RANGES.marble) && slidesOpen;
-  pictures.forEach((e, i) => e.classList.toggle("on", here && scroll >= PICTURES_AT[i]));
-});
+const pictures = [["#pics-2", SLIDE_RANGES.marble], ["#pics-3", SLIDE_RANGES.fluid], ["#pics-4", SLIDE_RANGES.digital]]
+  .map(([id, range]) => ({ range, els: [...document.querySelectorAll(id + " .img-wrap")] }));
+listeners.add((scroll) => pictures.forEach(({ range, els }) => {
+  const here = isActive(scroll, range) && slidesOpen;
+  els.forEach((e, i) => e.classList.toggle("on", here && scroll >= range[0] + i * PICTURE_STEP));
+}));
 
 /* ============================================================ grid dots + story dashes */
 const dots = [...document.querySelectorAll(".gdot")];
@@ -800,7 +820,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
   let disposed = false;
   let modelInScene = false;
   const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img"),
-    collPics = [...document.querySelectorAll("#slide-2-img .img-wrap")], collTitle = document.getElementById("s2-title");
+    chapters = [2, 3, 4].map((n) => ({ pics: [...document.querySelectorAll("#pics-" + n + " .img-wrap")], title: document.querySelector("#slide-" + n + " .title") }));
   let camScroll = 0;
   let readySent = false;
 
@@ -1162,7 +1182,6 @@ function initScene(THREE, canvas, story, hooks = {}) {
       const { open, coll, comm, cult } = weights(currentScroll), W = sizes.width, H = sizes.height;
       const side = (-0.24 * coll + (W >= 1280 ? 0.2 : -0.24) * comm - 0.2 * cult) * (W >= 1024 ? framing.shiftX : 0);
       // Opening screen: make room for the group photo. Landscape moves the keys right; portrait fits them between title and photo.
-      // College does the same for its three pictures.
       let zoom = 1, ox = side * W, oy = 0;
       if (open > 0) {
         if (W / H >= 1.3) { ox -= (W >= 1280 ? 0.2 : 0.13) * W * open; if (W < 1280) zoom -= 0.16 * open; }
@@ -1173,14 +1192,16 @@ function initScene(THREE, canvas, story, hooks = {}) {
           oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * open;
         }
       }
-      if (coll > 0) {
+      // Portrait: fit the keys between each chapter's pictures and its title.
+      [coll, comm, cult].forEach((w, i) => {
+        if (w <= 0) return;
         if (W / H < 1.3) {
-          const top = Math.max(...collPics.map((e) => e.offsetTop + e.offsetHeight * 0.95)), room = collTitle.getBoundingClientRect().top - top;
+          const top = Math.max(...chapters[i].pics.map((e) => e.offsetTop + e.offsetHeight * 0.95)), room = chapters[i].title.getBoundingClientRect().top - top;
           const fit = Math.min(1, room * 0.94 / (0.52 * H));
-          zoom -= (1 - fit) * coll;
-          oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * coll;
-        } else if (W < 1024) ox -= 0.2 * W * coll;
-      }
+          zoom -= (1 - fit) * w;
+          oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * w;
+        } else if (W < 1024) ox -= (i ? 0.24 : 0.2) * W * w;
+      });
       camera.zoom = zoom;
       camera.setViewOffset(W, H, ox, oy, W, H);
     }

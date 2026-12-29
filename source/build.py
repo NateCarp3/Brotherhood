@@ -16,6 +16,7 @@ def uri(p,m): return f'data:{m};base64,'+base64.b64encode((LOGOS/p).read_bytes()
 mark=uri('bbh-keys-black.svg','image/svg+xml')
 logo=uri(f'bbh-logo-3d-{FINISH}-for-light-bg.webp','image/webp')
 P='https://burlingtonbrotherhood.com/images/bbh/'
+G='https://burlingtonbrotherhood.com/images/gallery/'
 D='Burlington Brotherhood Inc. is a 501(c)(3) nonprofit serving young people in Burlington, New Jersey through college, community and culture.'
 s=re.sub(r'<title>.*?</title>','<title>Burlington Brotherhood</title>',s,count=1)
 s=re.sub(r'<meta name="description" content=".*?">',f'<meta name="description" content="{D}">',s,count=1)
@@ -57,15 +58,17 @@ cut('    <main>','    </main>',f'''    <main>
         <p id="s1-words" class="copy gl-l"><span>College</span> <span>Culture</span> <span>Community</span></p>
       </section>
       <figure id="slide-1-img"><div class="img-wrap"><img alt="Group portrait of the Burlington Brotherhood: fourteen men in suits, six seated and eight standing" decoding="async" src="{P}BB_FormalGroup.jpg"></div></figure>
-      <figure id="slide-2-img"><div class="img-wrap g1"><img alt="Graduates in red caps and gowns on stage" decoding="async" src="{P}scholarships.jpg"></div><div class="img-wrap g2"><img alt="Smiling young man in glasses, a dark jacket and a bow tie" decoding="async" src="{P}1151.jpeg"></div><div class="img-wrap g3"><img alt="Graduate in a blue cap and gown with a man in a suit beside him" decoding="async" src="{P}mentoring.jpg"></div></figure>
+      <figure id="pics-2" class="pics"><div class="img-wrap g1"><img alt="Graduates in red caps and gowns on stage" decoding="async" src="{P}scholarships.jpg"></div><div class="img-wrap g2"><img alt="Smiling young man in glasses, a dark jacket and a bow tie" decoding="async" src="{P}1151.jpeg"></div><div class="img-wrap g3"><img alt="Graduate in a blue cap and gown with a man in a suit beside him" decoding="async" src="{P}mentoring.jpg"></div></figure>
       <section id="slide-2" class="slide s-full">
         <h2 id="s2-title" class="title gl-l" aria-label="College" data-lines="College"></h2>
         <p id="s2-copy" class="copy gl-l mw-copy s2-copy mw-lg col">A college education opens doors that would otherwise stay closed. Our scholarship program helps young people walk through them.</p>
       </section>
+      <figure id="pics-3" class="pics"><div class="img-wrap g1"><img alt="Five adults, one holding a small child, in front of a crowd at a Christmas event" decoding="async" src="{P}christmas.jpg"></div><div class="img-wrap g2"><img alt="A man in a suit speaking with a group of boys" decoding="async" src="{P}summit.jpg"></div><div class="img-wrap g3"><img alt="Young people raking and bagging leaves together" decoding="async" src="{P}cleanup.jpg"></div></figure>
       <section id="slide-3" class="slide s-inset col">
         <h2 class="title nowrap" aria-label="Community" data-lines="Community"></h2>
         <p class="copy mw-copy mw-lg mw-none">Our support network, our pool of inspiration, and our chance to serve and encourage one another.</p>
       </section>
+      <figure id="pics-4" class="pics"><div class="img-wrap g1"><img alt="A singer in a shimmering blue shirt performing on stage" decoding="async" src="{G}g22.JPG"></div><div class="img-wrap g2"><img alt="A smiling couple in front of festival tents" decoding="async" src="{G}g02.JPG"></div><div class="img-wrap g3"><img alt="A smiling man in a white straw hat" decoding="async" src="{G}g01.JPG"></div></figure>
       <section id="slide-4" class="slide s-inset">
         <h2 class="title" aria-label="Culture" data-lines="Culture"></h2>
         <p class="copy mw-copy mw-lg mw-none">Culture shapes our values, our hopes and the way we see the world. Every summer we celebrate it together on the riverfront.</p>
@@ -75,31 +78,34 @@ r('<canvas id="webgl" aria-hidden="true"></canvas>\n</div>','<canvas id="webgl" 
 r('<div id="story">','<div id="story"><span id="top"></span>')
 r('{ range: SLIDE_RANGES.bronze, ...slideEls("slide-1") }','{ range: SLIDE_RANGES.bronze, ...slideEls("slide-1"), image: document.getElementById("slide-1-img") }')
 # story timing: each chapter follows the last with almost no empty scroll, and the College pictures arrive one by one
-r('#story{min-height:900vh}','#story{min-height:720vh}')
-r('{ bronze: [-0.1, 0.12], marble: [0.28, 0.4], fluid: [0.56, 0.68], digital: [0.84, 1.05] }','{ bronze: [-0.1, 0.12], marble: [0.14, 0.5], fluid: [0.52, 0.7], digital: [0.72, 1.05] }')
-r('const NAV_TARGETS = [0.0, 0.34, 0.62, 0.94];','''const NAV_TARGETS = [0.0, 0.38, 0.61, 0.92];
-const PICTURES_AT = [0.14, 0.215, 0.29];
+r('#story{min-height:900vh}','#story{min-height:800vh}')
+r(', image: document.getElementById("slide-2-img")','')
+r('{ bronze: [-0.1, 0.12], marble: [0.28, 0.4], fluid: [0.56, 0.68], digital: [0.84, 1.05] }','{ bronze: [-0.1, 0.11], marble: [0.125, 0.41], fluid: [0.425, 0.7], digital: [0.715, 1.05] }')
+r('const NAV_TARGETS = [0.0, 0.34, 0.62, 0.94];','''const NAV_TARGETS = [0.0, 0.33, 0.62, 0.92];
+const PICTURE_STEP = 0.065; // scroll between one picture and the next
 // Chapter weights for the camera: they cross-fade, so one chapter's framing always blends straight into the next.
 const ramp = (s, a, b) => { const t = Math.max(0, Math.min(1, (s - a) / (b - a))); return t * t * (3 - 2 * t); };
 const weights = (s) => {
-  const a = ramp(s, 0.08, 0.17), b = ramp(s, 0.47, 0.55), c = ramp(s, 0.67, 0.75);
+  const a = ramp(s, 0.07, 0.15), b = ramp(s, 0.385, 0.46), c = ramp(s, 0.675, 0.75);
   return { open: 1 - a, coll: a - b, comm: b - c, cult: c };
 };
 // Orbit position per scroll position: turns quickly between chapters and slowly while there is something to read.
-const ORBIT = [[0, 0], [0.08, 0.04], [0.17, 0.31], [0.47, 0.39], [0.55, 0.58], [0.67, 0.66], [0.75, 0.88], [1, 1]];
+const ORBIT = [[0, 0], [0.07, 0.04], [0.15, 0.31], [0.385, 0.39], [0.46, 0.58], [0.675, 0.66], [0.75, 0.88], [1, 1]];
 const orbit = (s) => {
   const x = Math.max(0, Math.min(1, s)), i = Math.max(1, ORBIT.findIndex((k) => k[0] >= x)), [a, u] = ORBIT[i - 1], [b, v] = ORBIT[i];
   return u + (v - u) * (x - a) / (b - a);
 };''')
-r('const dashProgress = (s, i) => Math.max(0, Math.min(1, (s - i * 0.25) / 0.25));','const DASHES = [0, 0.13, 0.51, 0.71, 1];\nconst dashProgress = (s, i) => Math.max(0, Math.min(1, (s - DASHES[i]) / (DASHES[i + 1] - DASHES[i])));')
-r('/* ============================================================ grid dots + story dashes */','''const pictures = [...document.querySelectorAll("#slide-2-img .img-wrap")];
-listeners.add((scroll) => {
-  const here = isActive(scroll, SLIDE_RANGES.marble) && slidesOpen;
-  pictures.forEach((e, i) => e.classList.toggle("on", here && scroll >= PICTURES_AT[i]));
-});
+r('const dashProgress = (s, i) => Math.max(0, Math.min(1, (s - i * 0.25) / 0.25));','const DASHES = [0, 0.12, 0.42, 0.71, 1];\nconst dashProgress = (s, i) => Math.max(0, Math.min(1, (s - DASHES[i]) / (DASHES[i + 1] - DASHES[i])));')
+r('/* ============================================================ grid dots + story dashes */','''const pictures = [["#pics-2", SLIDE_RANGES.marble], ["#pics-3", SLIDE_RANGES.fluid], ["#pics-4", SLIDE_RANGES.digital]]
+  .map(([id, range]) => ({ range, els: [...document.querySelectorAll(id + " .img-wrap")] }));
+listeners.add((scroll) => pictures.forEach(({ range, els }) => {
+  const here = isActive(scroll, range) && slidesOpen;
+  els.forEach((e, i) => e.classList.toggle("on", here && scroll >= range[0] + i * PICTURE_STEP));
+}));
 
 /* ============================================================ grid dots + story dashes */''')
 r('Math.min(1.0, currentScroll / 0.28)','Math.min(1.0, orbit(currentScroll) / 0.28)')
+r('family=Italiana&','family=Cinzel:wght@700&family=Italiana&')
 # phone menu
 cut('  <ol class="mp-list">','</nav>\n\n<script>','''  <ol class="mp-list">
     <li class="mp-item"><a class="mp-link" href="#slide-2" data-chapter="1"><span class="mp-label">College</span></a></li>
@@ -170,7 +176,6 @@ r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
       const { open, coll, comm, cult } = weights(currentScroll), W = sizes.width, H = sizes.height;
       const side = (-0.24 * coll + (W >= 1280 ? 0.2 : -0.24) * comm - 0.2 * cult) * (W >= 1024 ? framing.shiftX : 0);
       // Opening screen: make room for the group photo. Landscape moves the keys right; portrait fits them between title and photo.
-      // College does the same for its three pictures.
       let zoom = 1, ox = side * W, oy = 0;
       if (open > 0) {
         if (W / H >= 1.3) { ox -= (W >= 1280 ? 0.2 : 0.13) * W * open; if (W < 1280) zoom -= 0.16 * open; }
@@ -181,14 +186,16 @@ r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
           oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * open;
         }
       }
-      if (coll > 0) {
+      // Portrait: fit the keys between each chapter's pictures and its title.
+      [coll, comm, cult].forEach((w, i) => {
+        if (w <= 0) return;
         if (W / H < 1.3) {
-          const top = Math.max(...collPics.map((e) => e.offsetTop + e.offsetHeight * 0.95)), room = collTitle.getBoundingClientRect().top - top;
+          const top = Math.max(...chapters[i].pics.map((e) => e.offsetTop + e.offsetHeight * 0.95)), room = chapters[i].title.getBoundingClientRect().top - top;
           const fit = Math.min(1, room * 0.94 / (0.52 * H));
-          zoom -= (1 - fit) * coll;
-          oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * coll;
-        } else if (W < 1024) ox -= 0.2 * W * coll;
-      }
+          zoom -= (1 - fit) * w;
+          oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * w;
+        } else if (W < 1024) ox -= (i ? 0.24 : 0.2) * W * w;
+      });
       camera.zoom = zoom;
       camera.setViewOffset(W, H, ox, oy, W, H);
     }
@@ -213,7 +220,7 @@ r('new THREE.DirectionalLight("#e3f2ff", 10.0)','new THREE.DirectionalLight("#ff
 r('  current += (target - current) * 0.025;','  const tn = performance.now(), dt = Math.min(1, (tn - lastTick) / 1000); lastTick = tn;\n  current += (target - current) * (1 - Math.pow(0.96, dt * 60));')
 r('let target = 0, current = 0;','let target = 0, current = 0, lastTick = performance.now();')
 r('    const phi = currentScroll * Math.PI * 2.0;','    camScroll += (orbit(currentScroll) - camScroll) * (1 - Math.pow(0.96, Math.min(1, deltaTime) * 60));\n    const phi = camScroll * Math.PI * 2.0;')
-r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img"),\n    collPics = [...document.querySelectorAll("#slide-2-img .img-wrap")], collTitle = document.getElementById("s2-title");\n  let camScroll = 0;')
+r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img"),\n    chapters = [2, 3, 4].map((n) => ({ pics: [...document.querySelectorAll("#pics-" + n + " .img-wrap")], title: document.querySelector("#slide-" + n + " .title") }));\n  let camScroll = 0;')
 r('camera.position.lerp(targetPos, 0.025);','camera.position.copy(targetPos);')
 r('Math.sin(currentScroll * Math.PI)','Math.sin(camScroll * Math.PI)',2)
 (HERE.parent/'index.html').write_text(s,encoding='utf-8',newline='\n')
