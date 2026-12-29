@@ -973,7 +973,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
   const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img"),
     chapters = [2, 3, 4].map((n) => ({ pics: [...document.querySelectorAll("#pics-" + n + " .img-wrap")], title: document.querySelector("#slide-" + n + " .title") }));
   const scrim = document.querySelector(".scrim-bottom");
-  let camScroll = 0, past = 0, lastPast = 0, skip = false, resized = false;
+  let camScroll = 0, past = 0, lastPast = 0;
   let readySent = false;
 
   // 1. Scene — deep black, thin exponential fog
@@ -1233,7 +1233,6 @@ function initScene(THREE, canvas, story, hooks = {}) {
   }
 
   function onWindowResize() {
-    resized = true;
     sizes.width = window.innerWidth;
     sizes.height = window.innerHeight;
 
@@ -1248,10 +1247,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
 
   function animate(timestamp) {
     rafId = requestAnimationFrame(animate);
-    // Below the intro nothing but the slow background moves, so every other frame is enough unless the page is scrolling.
     past = pastStory();
-    if (past > sizes.height && !resized && performance.now() - lastScroll > 200 && (skip = !skip)) return;
-    resized = false;
     timer.update(timestamp);
     if (readySent && past !== lastPast) {
       stageEl.style.transform = past ? `translateY(${-past}px)` : "";

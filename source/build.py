@@ -248,10 +248,7 @@ r('const storyMax = () =>','''const stageEl = document.getElementById("stage");
 // How far the page has moved past the intro, in pixels.
 const pastStory = () => Math.max(0, window.scrollY - storyMax());
 const storyMax = () =>''')
-r('    timer.update(timestamp);\n','''    // Below the intro nothing but the slow background moves, so every other frame is enough unless the page is scrolling.
-    past = pastStory();
-    if (past > sizes.height && !resized && performance.now() - lastScroll > 200 && (skip = !skip)) return;
-    resized = false;
+r('    timer.update(timestamp);\n','''    past = pastStory();
     timer.update(timestamp);
     if (readySent && past !== lastPast) {
       stageEl.style.transform = past ? `translateY(${-past}px)` : "";
@@ -260,8 +257,7 @@ r('    timer.update(timestamp);\n','''    // Below the intro nothing but the slo
       lastPast = past;
     }
 ''')
-r('  let camScroll = 0;','  const scrim = document.querySelector(".scrim-bottom");\n  let camScroll = 0, past = 0, lastPast = 0, skip = false, resized = false;')
-r('  function onWindowResize() {\n','  function onWindowResize() {\n    resized = true;\n')
+r('  let camScroll = 0;','  const scrim = document.querySelector(".scrim-bottom");\n  let camScroll = 0, past = 0, lastPast = 0;')
 r('chapters[i].title.getBoundingClientRect().top - top','chapters[i].title.getBoundingClientRect().top + lastPast - top')
 r('      camera.setViewOffset(W, H, ox, oy, W, H);\n','''      camera.setViewOffset(W, H, ox, oy, W, H);
       if (modelPivot) {
