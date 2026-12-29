@@ -232,3 +232,6 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 /* phones: College / Community / Culture titles and text centered */
 @media(max-width:600px) and (max-aspect-ratio:129/100){#stage .slide:not(#slide-1){left:0;right:0;width:100%;box-sizing:border-box;padding-inline:20px;text-align:center;align-items:center}
 #stage .slide:not(#slide-1) :is(.title,.copy){margin-inline:auto;padding-inline:0;width:auto;max-width:none;text-align:center;text-wrap:balance}}
+/* landed keys on phones (drawLanded in build.py); live blurs over a moving picture are what phones struggle with most */
+#key-slot{position:relative}#key-slot canvas{position:absolute;left:0;top:-28px;width:100%;height:calc(100% + 56px);visibility:hidden;pointer-events:none}
+@media(max-width:600px){.cr__blur{display:none}}

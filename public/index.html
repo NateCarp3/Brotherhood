@@ -20,6 +20,22 @@
   }
 }
 </script>
+<script>
+(function(){
+  if(!matchMedia("(pointer:coarse)").matches) return;
+  var R=document.documentElement,width=0,small=0;
+  function lock(){
+    var p=document.createElement("div"),m={};p.style.cssText="position:fixed;top:0;width:0;visibility:hidden";R.appendChild(p);
+    ["100vh","100svh","100lvh"].forEach(function(u){p.style.height="";p.style.height=u;m[u]=p.offsetHeight||innerHeight});p.remove();
+    width=innerWidth;small=Math.min(m["100svh"],innerHeight);
+    var side=innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+    R.style.setProperty("--vh",m["100vh"]/100+"px");R.style.setProperty("--svh",small/100+"px");
+    R.style.setProperty("--lvh",Math.max(m["100lvh"],innerHeight,Math.min(side-40,innerHeight*1.3))/100+"px"); // the backdrop also covers the space the bars leave
+  }
+  lock();
+  addEventListener("resize",function(){ if(innerWidth!==width||(scrollY<5&&innerHeight<small)) lock(); });
+})();
+</script>
 <style>
 /* ============================================================ reset (Tailwind v4 preflight, the parts in play) */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:0 solid}
@@ -48,7 +64,7 @@ body{background:var(--stage);color:var(--ink);font-family:var(--font-sans);overf
 /* Reduced motion: react-spring's skipAnimation — every spring jumps to its end state. */
 html.rm *,html.rm *::before,html.rm *::after{transition-duration:0s!important;transition-delay:0s!important}
 
-#story{min-height:800vh}
+#story{min-height:calc(800*var(--vh,1vh))}
 
 /* ============================================================ loader */
 #loader{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:var(--stage)}
@@ -104,7 +120,7 @@ main{display:contents}
 .slide{pointer-events:none;position:absolute;bottom:calc(48px + env(safe-area-inset-bottom))}
 .s-full{left:0;width:100%}
 .s-inset{left:24px;right:24px}
-.title{margin-bottom:12px;font-family:var(--font-display);font-size:clamp(36px,min(8vw + 14px,9vh),96px);line-height:1;font-weight:400;letter-spacing:2px;color:var(--cream)}
+.title{margin-bottom:12px;font-family:var(--font-display);font-size:clamp(36px,min(8vw + 14px,calc(9*var(--vh,1vh))),96px);line-height:1;font-weight:400;letter-spacing:2px;color:var(--cream)}
 .title .ch{display:inline-block;opacity:0;transform:translate3d(0,50px,0);transition:opacity 800ms var(--ease-quart),transform 800ms var(--ease-quart),filter 800ms var(--ease-quart)}
 .title.played .ch{filter:blur(12px)}
 .title.on .ch{opacity:1;transform:translate3d(0,0,0);filter:blur(0px)}
@@ -118,7 +134,7 @@ main{display:contents}
 .s1-row{position:relative;display:flex;flex-direction:column;gap:12px;width:100%;padding:0 24px}
 .s2-copy{padding-right:24px}
 
-#slide-2-img{pointer-events:none;position:fixed;top:90px;left:24px;z-index:2;aspect-ratio:1/1;width:min(38vw,30vh);overflow:hidden;clip-path:inset(0 0 100% 0);opacity:0;transition:clip-path 1800ms var(--ease-expo),opacity 800ms var(--ease-css)}
+#slide-2-img{pointer-events:none;position:fixed;top:90px;left:24px;z-index:2;aspect-ratio:1/1;width:min(38vw,calc(30*var(--vh,1vh)));overflow:hidden;clip-path:inset(0 0 100% 0);opacity:0;transition:clip-path 1800ms var(--ease-expo),opacity 800ms var(--ease-css)}
 #slide-2-img.on{clip-path:inset(0 0 0% 0);opacity:1}
 .img-wrap{position:relative;width:100%;height:100%;transform:scale(1.15);transition:transform 1800ms var(--ease-expo)}
 #slide-2-img.on .img-wrap{transform:scale(1)}
@@ -131,9 +147,9 @@ main{display:contents}
 .stroke.y{transform-origin:top;transform:scaleY(0)}
 .stroke.x.on{transform:scaleX(1)}
 .stroke.y.on{transform:scaleY(1)}
-.grid-v{pointer-events:none;position:fixed;top:0;left:12px;right:12px;z-index:5;display:flex;justify-content:space-between;height:100vh;width:calc(100% - 24px)}
+.grid-v{pointer-events:none;position:fixed;top:0;left:12px;right:12px;z-index:5;display:flex;justify-content:space-between;height:calc(100*var(--vh,1vh));width:calc(100% - 24px)}
 .gl{position:relative;width:1px;height:100%}
-.gl.mid{margin-top:70px;height:calc(100vh - 70px)}
+.gl.mid{margin-top:70px;height:calc(calc(100*var(--vh,1vh)) - 70px)}
 @media (max-width:767.98px){.gl.inner{display:none}}
 .gdots{position:absolute;inset:0;display:block;opacity:0;transition:opacity 900ms var(--ease-expo)}
 .gdots.on{opacity:1}
@@ -174,7 +190,7 @@ main{display:contents}
   .gl-l{margin-left:48px}
   .s1-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;max-width:680px;padding:0 48px}
   .s2-copy{padding-right:0}
-  #slide-2-img{left:48px;width:min(28vw,30vh)}
+  #slide-2-img{left:48px;width:min(28vw,calc(30*var(--vh,1vh)))}
   .grid-v{left:24px;right:24px;width:calc(100% - 48px)}
 }
 @media (min-width:1024px){
@@ -185,7 +201,7 @@ main{display:contents}
   .copy{font-size:13px}
   .short-hide{display:none}
   .mw-lg{max-width:440px}
-  #slide-2-img{width:22vh}
+  #slide-2-img{width:calc(22*var(--vh,1vh))}
 }
 @media (min-width:1280px){
   #stage{padding-left:60px;padding-right:60px}
@@ -245,21 +261,21 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 /* opening screen: title at the top, three words at the bottom */
 #slide-1{top:92px;bottom:calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between}
 #s1-title{margin-bottom:0}
-#s1-words{font-family:var(--font-display);font-size:clamp(40px,min(12vw,10vh),92px);line-height:1.08;letter-spacing:1px;color:#f7c548}
+#s1-words{font-family:var(--font-display);font-size:clamp(40px,min(12vw,calc(10*var(--vh,1vh))),92px);line-height:1.08;letter-spacing:1px;color:#f7c548}
 #s1-words span{display:block}
 @media(min-width:768px){#slide-1{top:110px}}
-@media(min-width:1280px){#slide-1{bottom:5vh}#s1-title{font-size:min(116px,8.06vw,14.5vh)}#s1-words{margin-left:60px;font-size:min(94px,6.4vw,9.8vh)}}
-@media(max-height:540px) and (max-width:1279px){#slide-1{top:80px;bottom:16px}#s1-title{font-size:15vh}#s1-words{font-size:13vh;line-height:1.02}}
+@media(min-width:1280px){#slide-1{bottom:calc(5*var(--vh,1vh))}#s1-title{font-size:min(116px,8.06vw,calc(14.5*var(--vh,1vh)))}#s1-words{margin-left:60px;font-size:min(94px,6.4vw,calc(9.8*var(--vh,1vh)))}}
+@media(max-height:540px) and (max-width:1279px){#slide-1{top:80px;bottom:16px}#s1-title{font-size:calc(15*var(--vh,1vh))}#s1-words{font-size:calc(13*var(--vh,1vh));line-height:1.02}}
 /* group photo on the opening screen: between the words and the keys, edges faded into the background */
-:root{--w1:clamp(31px,min(9.4vw,4.8vh),65px);--fx:linear-gradient(90deg,#0000,#0003 4%,#000c 10%,#000 15%,#000 87%,#000c 91%,#0003 97%,#0000);--fy:linear-gradient(#0000,#0003 5%,#000c 13%,#000 19%,#000 84%,#000c 90%,#0003 97%,#0000)}
-#slide-1-img{pointer-events:none;position:fixed;z-index:2;left:0;width:100%;bottom:calc(40px + env(safe-area-inset-bottom) + 3.24*var(--w1));height:min(67vw,29vh);opacity:0;transition:opacity 1600ms var(--ease-css);-webkit-mask:var(--fx),var(--fy);-webkit-mask-composite:source-in;mask:var(--fx),var(--fy);mask-composite:intersect}
+:root{--w1:clamp(31px,min(9.4vw,calc(4.8*var(--vh,1vh))),65px);--fx:linear-gradient(90deg,#0000,#0003 4%,#000c 10%,#000 15%,#000 87%,#000c 91%,#0003 97%,#0000);--fy:linear-gradient(#0000,#0003 5%,#000c 13%,#000 19%,#000 84%,#000c 90%,#0003 97%,#0000)}
+#slide-1-img{pointer-events:none;position:fixed;z-index:2;left:0;width:100%;bottom:calc(40px + env(safe-area-inset-bottom) + 3.24*var(--w1));height:min(67vw,calc(29*var(--vh,1vh)));opacity:0;transition:opacity 1600ms var(--ease-css);-webkit-mask:var(--fx),var(--fy);-webkit-mask-composite:source-in;mask:var(--fx),var(--fy);mask-composite:intersect}
 #slide-1-img.on{opacity:1}#slide-1-img .img-wrap{transform:none}
 #slide-1-img img{object-position:50% 40%}
 @media(max-aspect-ratio:129/100){#slide-1 #s1-words{font-size:var(--w1);line-height:1.08}}
-@media(min-width:768px) and (max-aspect-ratio:129/100){#slide-1-img{--pw:min(680px,84vw);left:calc(50vw - var(--pw)/2);width:var(--pw);height:min(calc(var(--pw)*.67),34vh)}}
-@media(min-aspect-ratio:13/10){#slide-1-img{--pw:min(calc(52vw - 130px),900px,calc((96vh - 110px - var(--t)*1.05)/.67));--ph:calc(var(--pw)*.67);left:calc(71vw - var(--pw));width:var(--pw);height:var(--ph);bottom:auto;top:max(calc(110px + var(--t)*.95),calc(58vh - var(--ph)/2))}#slide-1{z-index:3}#slide-1 #s1-title{font-size:var(--t);white-space:nowrap}#s1-title br{display:none}:root{--t:min(116px,6.3vw,14.5vh)}}
-@media(min-aspect-ratio:13/10) and (max-width:1279px){#slide-1-img{--pw:min(50vw,calc((96vh - 110px - var(--t)*1.05)/.67));left:calc(68.5vw - var(--pw));top:max(calc(110px + var(--t)*1.05),calc(48vh - var(--ph)/2))}:root{--t:min(5.9vw,14.5vh)}#slide-1 #s1-words{font-size:min(5vw,11vh)}}
-@media(min-aspect-ratio:13/10) and (max-height:540px) and (max-width:1279px){:root{--t:min(5.3vw,14.5vh)}#slide-1-img{--pw:min(40vw,80vh);top:calc(76px + var(--t))}}
+@media(min-width:768px) and (max-aspect-ratio:129/100){#slide-1-img{--pw:min(680px,84vw);left:calc(50vw - var(--pw)/2);width:var(--pw);height:min(calc(var(--pw)*.67),calc(34*var(--vh,1vh)))}}
+@media(min-aspect-ratio:13/10){#slide-1-img{--pw:min(calc(52vw - 130px),900px,calc((calc(96*var(--vh,1vh)) - 110px - var(--t)*1.05)/.67));--ph:calc(var(--pw)*.67);left:calc(71vw - var(--pw));width:var(--pw);height:var(--ph);bottom:auto;top:max(calc(110px + var(--t)*.95),calc(calc(58*var(--vh,1vh)) - var(--ph)/2))}#slide-1{z-index:3}#slide-1 #s1-title{font-size:var(--t);white-space:nowrap}#s1-title br{display:none}:root{--t:min(116px,6.3vw,calc(14.5*var(--vh,1vh)))}}
+@media(min-aspect-ratio:13/10) and (max-width:1279px){#slide-1-img{--pw:min(50vw,calc((calc(96*var(--vh,1vh)) - 110px - var(--t)*1.05)/.67));left:calc(68.5vw - var(--pw));top:max(calc(110px + var(--t)*1.05),calc(calc(48*var(--vh,1vh)) - var(--ph)/2))}:root{--t:min(5.9vw,calc(14.5*var(--vh,1vh)))}#slide-1 #s1-words{font-size:min(5vw,calc(11*var(--vh,1vh)))}}
+@media(min-aspect-ratio:13/10) and (max-height:540px) and (max-width:1279px){:root{--t:min(5.3vw,calc(14.5*var(--vh,1vh)))}#slide-1-img{--pw:min(40vw,calc(80*var(--vh,1vh)));top:calc(76px + var(--t))}}
 /* College, Community and Culture: three pictures each, spaced out, fading in one by one with the same soft edges as the group photo */
 .slide{z-index:3}
 .pics{pointer-events:none;position:fixed;inset:0;z-index:2}
@@ -268,34 +284,34 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 #pics-2 .g1 img{object-position:32% 30%}#pics-2 .g2 img{object-position:50% 45%}#pics-2 .g3 img{object-position:50% 20%}
 #pics-3 .g1 img{object-position:50% 25%}#pics-3 .g2 img{object-position:74% 50%}#pics-3 .g3 img{object-position:50% 40%}
 #pics-4 img{object-position:50% 25%}
-.g1{--x:1vw;--y:78px;--w:62vw;--h:18vh}.g2{--x:62vw;--y:calc(78px + 8vh);--w:36vw;--h:23vh}.g3{--x:6vw;--y:calc(78px + 19.5vh);--w:56vw;--h:18vh}
-#pics-4 .g1{--x:1vw;--y:80px;--w:34vw;--h:24vh}#pics-4 .g2{--x:33vw;--y:calc(80px + 7vh);--w:34vw;--h:24vh}#pics-4 .g3{--x:65vw;--y:calc(80px + 1vh);--w:34vw;--h:24vh}
-@media(min-aspect-ratio:13/10){.g1{--x:3vw;--y:84px;--w:33vw;--h:27vh}.g2{--x:38vw;--y:22vh;--w:18vw;--h:36vh}.g3{--x:6vw;--y:41vh;--w:29vw;--h:26vh}
-#pics-4 .img-wrap{--w:min(19vw,27vh);--h:40vh}#pics-4 .g1{--x:3vw;--y:84px}#pics-4 .g2{--x:22vw;--y:25vh}#pics-4 .g3{--x:41vw;--y:13vh}}
-@media(min-aspect-ratio:13/10) and (max-height:540px){.g1{--x:1vw;--y:76px;--w:26vw;--h:38vh}.g2{--x:29vw;--y:76px;--w:13vw;--h:38vh}.g3{--x:44vw;--y:76px;--w:20vw;--h:38vh}
-#pics-4 .img-wrap{--w:14vw;--h:38vh;--y:76px}#pics-4 .g1{--x:3vw}#pics-4 .g2{--x:23vw}#pics-4 .g3{--x:43vw}}
-@media(min-width:1280px) and (min-aspect-ratio:13/10){.g1{--x:2.5vw;--y:80px;--w:30vw;--h:min(20vw,38vh)}.g2{--x:5vw;--y:52vh;--w:min(18vw,40vh);--h:45vh}.g3{--x:37vw;--y:88px;--w:min(25vw,54vh);--h:min(18vw,35vh)}
-#pics-3 .g1{--x:45vw;--y:80px;--w:26vw;--h:min(19vw,38vh)}#pics-3 .g2{--x:73vw;--y:calc(80px + 6vh);--w:25vw;--h:min(17vw,34vh)}#pics-3 .g3{--x:82.5vw;--y:72vh;--w:17vw;--h:26vh}
-#pics-4 .img-wrap{--w:min(16vw,29vh);--h:42vh}#pics-4 .g1{--x:7vw;--y:78px}#pics-4 .g2{--x:29vw;--y:calc(78px + 3vh)}#pics-4 .g3{--x:5vw;--y:55vh}}
+.g1{--x:1vw;--y:78px;--w:62vw;--h:calc(18*var(--vh,1vh))}.g2{--x:62vw;--y:calc(78px + calc(8*var(--vh,1vh)));--w:36vw;--h:calc(23*var(--vh,1vh))}.g3{--x:6vw;--y:calc(78px + calc(19.5*var(--vh,1vh)));--w:56vw;--h:calc(18*var(--vh,1vh))}
+#pics-4 .g1{--x:1vw;--y:80px;--w:34vw;--h:calc(24*var(--vh,1vh))}#pics-4 .g2{--x:33vw;--y:calc(80px + calc(7*var(--vh,1vh)));--w:34vw;--h:calc(24*var(--vh,1vh))}#pics-4 .g3{--x:65vw;--y:calc(80px + calc(1*var(--vh,1vh)));--w:34vw;--h:calc(24*var(--vh,1vh))}
+@media(min-aspect-ratio:13/10){.g1{--x:3vw;--y:84px;--w:33vw;--h:calc(27*var(--vh,1vh))}.g2{--x:38vw;--y:calc(22*var(--vh,1vh));--w:18vw;--h:calc(36*var(--vh,1vh))}.g3{--x:6vw;--y:calc(41*var(--vh,1vh));--w:29vw;--h:calc(26*var(--vh,1vh))}
+#pics-4 .img-wrap{--w:min(19vw,calc(27*var(--vh,1vh)));--h:calc(40*var(--vh,1vh))}#pics-4 .g1{--x:3vw;--y:84px}#pics-4 .g2{--x:22vw;--y:calc(25*var(--vh,1vh))}#pics-4 .g3{--x:41vw;--y:calc(13*var(--vh,1vh))}}
+@media(min-aspect-ratio:13/10) and (max-height:540px){.g1{--x:1vw;--y:76px;--w:26vw;--h:calc(38*var(--vh,1vh))}.g2{--x:29vw;--y:76px;--w:13vw;--h:calc(38*var(--vh,1vh))}.g3{--x:44vw;--y:76px;--w:20vw;--h:calc(38*var(--vh,1vh))}
+#pics-4 .img-wrap{--w:14vw;--h:calc(38*var(--vh,1vh));--y:76px}#pics-4 .g1{--x:3vw}#pics-4 .g2{--x:23vw}#pics-4 .g3{--x:43vw}}
+@media(min-width:1280px) and (min-aspect-ratio:13/10){.g1{--x:2.5vw;--y:80px;--w:30vw;--h:min(20vw,calc(38*var(--vh,1vh)))}.g2{--x:5vw;--y:calc(52*var(--vh,1vh));--w:min(18vw,calc(40*var(--vh,1vh)));--h:calc(45*var(--vh,1vh))}.g3{--x:37vw;--y:88px;--w:min(25vw,calc(54*var(--vh,1vh)));--h:min(18vw,calc(35*var(--vh,1vh)))}
+#pics-3 .g1{--x:45vw;--y:80px;--w:26vw;--h:min(19vw,calc(38*var(--vh,1vh)))}#pics-3 .g2{--x:73vw;--y:calc(80px + calc(6*var(--vh,1vh)));--w:25vw;--h:min(17vw,calc(34*var(--vh,1vh)))}#pics-3 .g3{--x:82.5vw;--y:calc(72*var(--vh,1vh));--w:17vw;--h:calc(26*var(--vh,1vh))}
+#pics-4 .img-wrap{--w:min(16vw,calc(29*var(--vh,1vh)));--h:calc(42*var(--vh,1vh))}#pics-4 .g1{--x:7vw;--y:78px}#pics-4 .g2{--x:29vw;--y:calc(78px + calc(3*var(--vh,1vh)))}#pics-4 .g3{--x:5vw;--y:calc(55*var(--vh,1vh))}}
 /* intro lettering: engraved capitals in the same gold as the keys */
 :root{--gold:linear-gradient(180deg,#ffeeb5 16%,#f4b941 38%,#bd7716 55%,#ffd672 63%,#d8932a 80%,#a5640f 94%)}
 #stage .title,#slide-1 #s1-words{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:700;letter-spacing:0;text-shadow:none;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 9px #06154acc)}
-#slide-1 #s1-title{font-size:min(10.6vw,8vh,76px);line-height:1.12}
+#slide-1 #s1-title{font-size:min(10.6vw,calc(8*var(--vh,1vh)),76px);line-height:1.12}
 #slide-1 #s1-words{font-size:calc(var(--w1)*.86);line-height:1.24}
 #stage .ch,#s1-words span{padding-block:.12em;margin-block:-.12em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
 #s1-words span{width:max-content}
-@media(min-aspect-ratio:13/10){#slide-1 #s1-title{font-size:calc(var(--t)*.71);line-height:1.2}#slide-1 #s1-words{font-size:min(3.9vw,8.4vh)}}
-@media(min-width:1280px) and (min-aspect-ratio:13/10){#slide-1 #s1-words{font-size:min(70px,4.75vw,7.4vh)}}
-#stage .slide:not(#slide-1) .title{font-size:min(10.6vw,7.4vh,64px);line-height:1.15}
+@media(min-aspect-ratio:13/10){#slide-1 #s1-title{font-size:calc(var(--t)*.71);line-height:1.2}#slide-1 #s1-words{font-size:min(3.9vw,calc(8.4*var(--vh,1vh)))}}
+@media(min-width:1280px) and (min-aspect-ratio:13/10){#slide-1 #s1-words{font-size:min(70px,4.75vw,calc(7.4*var(--vh,1vh)))}}
+#stage .slide:not(#slide-1) .title{font-size:min(10.6vw,calc(7.4*var(--vh,1vh)),64px);line-height:1.15}
 #stage .slide:not(#slide-1) .copy,.ld-brand{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:500;letter-spacing:.2px}
 #stage .slide:not(#slide-1) .copy{font-size:15px;line-height:1.55;color:#fff}
-@media(min-width:1280px) and (min-aspect-ratio:13/10){#stage .slide:not(#slide-1) .title{font-size:min(84px,5.6vw,11.5vh)}#stage .slide:not(#slide-1) .copy{font-size:clamp(16px,1.12vw,22px);width:auto;max-width:29vw}#slide-3.col{width:auto;max-width:none}#stage #slide-3 .copy,#stage #slide-4 .copy{max-width:27vw}}
+@media(min-width:1280px) and (min-aspect-ratio:13/10){#stage .slide:not(#slide-1) .title{font-size:min(84px,5.6vw,calc(11.5*var(--vh,1vh)))}#stage .slide:not(#slide-1) .copy{font-size:clamp(16px,1.12vw,22px);width:auto;max-width:29vw}#slide-3.col{width:auto;max-width:none}#stage #slide-3 .copy,#stage #slide-4 .copy{max-width:27vw}}
 @media(max-height:540px) and (max-width:1279px){#stage .slide:not(#slide-1) .copy{font-size:13px;line-height:1.45}}
 /* no dividing lines, their moving dots, or the progress marks on the right edge */
 .grid-v,.grid-h{display:none}
 /* wide desktop: the keys sit near the edge, so pictures and text spread into the freed space */
-@media(min-width:1280px) and (min-aspect-ratio:13/10){#pics-2 .g1{--w:33vw;--h:min(22vw,40vh)}#pics-2 .g3{--x:40vw;--w:min(28vw,58vh);--h:min(20vw,38vh)}
-#pics-3 .g1{--x:36vw;--w:30vw;--h:min(21vw,40vh)}#pics-3 .g2{--x:70vw;--w:28vw;--h:min(19vw,37vh)}#pics-3 .g3{--x:77vw;--y:62vh;--w:min(21vw,50vh);--h:35vh}
+@media(min-width:1280px) and (min-aspect-ratio:13/10){#pics-2 .g1{--w:33vw;--h:min(22vw,calc(40*var(--vh,1vh)))}#pics-2 .g3{--x:40vw;--w:min(28vw,calc(58*var(--vh,1vh)));--h:min(20vw,calc(38*var(--vh,1vh)))}
+#pics-3 .g1{--x:36vw;--w:30vw;--h:min(21vw,calc(40*var(--vh,1vh)))}#pics-3 .g2{--x:70vw;--w:28vw;--h:min(19vw,calc(37*var(--vh,1vh)))}#pics-3 .g3{--x:77vw;--y:calc(62*var(--vh,1vh));--w:min(21vw,calc(50*var(--vh,1vh)));--h:calc(35*var(--vh,1vh))}
 #pics-4 .g2{--x:35vw}#stage #slide-3{left:38vw}#stage #slide-2 .copy,#stage #slide-3 .copy,#stage #slide-4 .copy{max-width:34vw}}
 /* "What we do": GetLayers Curve Reel, a looping band of photos that bends around you (source/reel.js draws it) */
 #after .cr{overflow:clip;padding-block:clamp(64px,7vw,110px)}
@@ -375,7 +391,7 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @keyframes cue{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
 @media(hover:hover){#cue:hover{background:#0c2461}}
 @media(prefers-reduced-motion:reduce){#cue svg{animation:none}}
-@media(min-aspect-ratio:13/10){#cue.open{left:47%;bottom:2.4vh}}
+@media(min-aspect-ratio:13/10){#cue.open{left:47%;bottom:calc(2.4*var(--vh,1vh))}}
 @media(min-width:1280px){#cue{font-size:16px;min-height:44px;padding:8px 22px}}
 /* tall screens: beside the three words, on the empty right side */
 @media(max-aspect-ratio:129/100){#cue.open{left:auto;right:20px;translate:none;bottom:calc(34px + env(safe-area-inset-bottom) + 1.3*var(--w1));white-space:normal;width:min-content;min-width:132px;text-align:left}}
@@ -383,7 +399,7 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(min-width:601px) and (max-aspect-ratio:129/100){#cue.open{white-space:nowrap;width:auto;font-size:16px}}
 @media(max-height:540px) and (min-aspect-ratio:13/10){#cue{min-height:32px;padding-block:3px;bottom:5px}#cue:not(.open){left:67%}#cue.open{left:49%;bottom:8px}}
 /* the intro's moving blue background runs behind the whole site: clear sections, gold titles, light text */
-#after{background:linear-gradient(#0a216800,#0a216859 70vh);color:#fff}
+#after{background:linear-gradient(#0a216800,#0a216859 calc(70*var(--vh,1vh)));color:#fff}
 .schol,.fest,.join{background:none}
 #after p{color:#eaf0ff}#after .names b{color:#ffe08a}
 #after h2,#after h3,.t b{background:var(--gold) 0 0/100% 1.2em;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 7px #06154a99)}
@@ -427,20 +443,23 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(max-width:600px) and (max-aspect-ratio:129/100){#slide-1{left:0;width:100%;padding-inline:0}#slide-1 #s1-title,#slide-1 #s1-words{margin-inline:0;padding-inline:0;width:100%;max-width:none;text-align:center}}
 /* phones, College / Community / Culture: two pictures above, one below, the keys in the middle of the triangle */
 @media(max-width:600px) and (max-aspect-ratio:129/100){
-.pics{--a:calc(100vh - 322px)}@supports(height:1svh){.pics{--a:calc(100svh - 322px)}}
+.pics{--a:calc(calc(100*var(--vh,1vh)) - 322px)}@supports(height:1svh){.pics{--a:calc(calc(100*var(--svh,1svh)) - 322px)}}
 .pics .g1,#pics-4 .g1{--x:1.5vw;--y:80px;--w:38vw;--h:calc(var(--a)*.36)}
 .pics .g2,#pics-4 .g2{--x:60.5vw;--y:80px;--w:38vw;--h:calc(var(--a)*.36)}
 .pics .g3,#pics-4 .g3{--x:25vw;--y:calc(80px + var(--a)*.69);--w:50vw;--h:calc(var(--a)*.32)}}
 @media(max-width:600px) and (max-aspect-ratio:129/100){#pics-4 .g3{--w:min(46vw,calc(var(--a)*.35));--x:calc(50vw - var(--w)/2)}#pics-4 .g3 img{object-position:50% 38%}}
 #cue.open{min-width:0}
 /* steady on phones: pinned with sticky at the always-visible height; the canvas keeps the tallest height (see build.py) */
-#stage{position:sticky;height:100vh;box-sizing:border-box}#webgl{width:100vw;height:100vh}
-@supports(height:1svh){#stage{height:100svh}#webgl{height:100lvh}.scrim-bottom{bottom:calc(100svh - 100lvh)}}
+#stage{position:sticky;height:calc(100*var(--vh,1vh));box-sizing:border-box}#webgl{width:100vw;height:calc(100*var(--vh,1vh))}
+@supports(height:1svh){#stage{height:calc(100*var(--svh,1svh))}#webgl{height:calc(100*var(--lvh,1lvh))}.scrim-bottom{bottom:calc(calc(100*var(--svh,1svh)) - calc(100*var(--lvh,1lvh)))}}
 #stage :is(#slide-1-img,.pics,#cue){position:absolute}
-@supports(height:1svh){@media(max-width:600px) and (max-aspect-ratio:129/100){#slide-1-img{height:min(67vw,29svh)}}}
+@supports(height:1svh){@media(max-width:600px) and (max-aspect-ratio:129/100){#slide-1-img{height:min(67vw,calc(29*var(--svh,1svh)))}}}
 /* phones: College / Community / Culture titles and text centered */
 @media(max-width:600px) and (max-aspect-ratio:129/100){#stage .slide:not(#slide-1){left:0;right:0;width:100%;box-sizing:border-box;padding-inline:20px;text-align:center;align-items:center}
 #stage .slide:not(#slide-1) :is(.title,.copy){margin-inline:auto;padding-inline:0;width:auto;max-width:none;text-align:center;text-wrap:balance}}
+/* landed keys on phones (drawLanded in build.py); live blurs over a moving picture are what phones struggle with most */
+#key-slot{position:relative}#key-slot canvas{position:absolute;left:0;top:-28px;width:100%;height:calc(100% + 56px);visibility:hidden;pointer-events:none}
+@media(max-width:600px){.cr__blur{display:none}}
 </style>
 </head>
 <body>
@@ -1044,7 +1063,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas: canvas,
     antialias: true,
-    alpha: false,
+    alpha: true,
     powerPreference: "high-performance",
   });
   renderer.setSize(sizes.width, sizes.height, false);
@@ -1082,8 +1101,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
     keyLight.angle = Math.PI / 4;
     keyLight.penumbra = 0.9;
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 2048;
-    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.mapSize.width = keyLight.shadow.mapSize.height = sizes.width <= 600 ? 1024 : 2048;
     keyLight.shadow.camera.near = 1.0;
     keyLight.shadow.camera.far = 15;
     keyLight.shadow.bias = -0.001;
@@ -1288,12 +1306,48 @@ function initScene(THREE, canvas, story, hooks = {}) {
 
   const HOME = new THREE.Vector3(0, -0.3, 0), move = new THREE.Vector3(), axis = new THREE.Vector3(), spot = new THREE.Vector3();
   const slotEl = document.getElementById("key-slot"), whoTitle = document.querySelector("#about h2"), whoText = document.querySelector("#about .two>div:last-child"), cultureText = document.getElementById("slide-4");
-  let flew = 0, rush = 0, shown = 0;
+  let flew = 0, rush = 0, shown = 0, landed = false, copied = false;
+  const phone = () => sizes.width <= 600;
+  const pageKeys = document.createElement("canvas"), pageCtx = pageKeys.getContext("2d"), PAD = 28;
+  slotEl.appendChild(pageKeys);
+  function drawLanded(W, H) {
+    if (landed !== copied) { copied = landed; pageKeys.style.visibility = landed ? "visible" : "hidden"; }
+    if (!landed) return;
+    if (modelPivot.visible) {
+      const k = renderer.getPixelRatio(), w = slotEl.clientWidth, h = slotEl.clientHeight + PAD * 2, x = slotEl.getBoundingClientRect().left, y = H * 0.58 - h / 2;
+      const cw = Math.round(w * k), ch = Math.round(h * k);
+      if (pageKeys.width !== cw || pageKeys.height !== ch) { pageKeys.width = cw; pageKeys.height = ch; }
+      const back = scene.background;
+      scene.background = null; sparkParticles.visible = false; background.bgMesh.visible = false;
+      renderer.setClearColor(0x000000, 0); renderer.render(scene, camera);
+      pageCtx.clearRect(0, 0, cw, ch);
+      pageCtx.drawImage(canvas, Math.round(x * k), Math.round(y * k), cw, ch, 0, 0, cw, ch);
+      scene.background = back; sparkParticles.visible = true; background.bgMesh.visible = true;
+    }
+    modelPivot.visible = false; // the full-screen picture shows only the background now
+  }
+  // Slow phones: if frames take too long, draw fewer pixels rather than stutter.
+  let slow = 0, frames = 0, lastFrame = 0;
+  function keepSmooth(now) {
+    if (!phone() || !readySent) return;
+    const dt = now - lastFrame; lastFrame = now;
+    if (dt > 250) return;
+    frames++; if (dt > 24) slow++;
+    if (frames >= 90) {
+      const k = renderer.getPixelRatio();
+      if (slow > 45 && k > 1.25) renderer.setPixelRatio(Math.max(1.25, k - 0.25));
+      frames = slow = 0;
+    }
+  }
   function flyKeys(W, H) {
-    const slot = slotEl.getBoundingClientRect();
+    let slot = slotEl.getBoundingClientRect();
     modelPivot.visible = slot.bottom > -80;
     // 0 = still in the intro, 1 = settled. It settles when the slot's middle has come up to 58% of the screen height.
     const landing = Math.max(H * 0.5, Math.min(slot.top + slot.height / 2 + past - H * 0.58, H - 70)); // or at the latest when the section reaches the menu bar
+    // Phones scroll the page ahead of the 3D picture, so keys drawn to follow it would wobble. Once landed they are drawn
+    // at the landing spot and copied into a small canvas that is part of the page (drawLanded), which cannot lag behind.
+    landed = phone() && past >= landing;
+    if (landed) slot = { left: slot.left, width: slot.width, height: slot.height, top: H * 0.58 - slot.height / 2 };
     const raw = Math.max(0, Math.min(1, past / landing)), q = raw * raw * (3 - 2 * raw);
     rush += (Math.min(1, Math.abs(raw - flew) * 40) - rush) * 0.08; flew = raw;
     // words the keys pass over: the new section fades in as they land, and on tall screens Culture fades out as they leave
@@ -1463,7 +1517,9 @@ function initScene(THREE, canvas, story, hooks = {}) {
     shaderUniforms.uScroll.value = currentScroll + past / (sizes.height * 12);
     shaderUniforms.uCalm.value = Math.min(1, past / (sizes.height * 0.8));
 
+    if (modelPivot) drawLanded(sizes.width, sizes.height);
     renderer.render(scene, camera);
+    keepSmooth(performance.now());
 
     // First frame with the statue drawn → the loader may hand over
     if (modelInScene && !readySent) {
@@ -1618,7 +1674,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
     bgMesh.renderOrder = -10;
 
     camera.add(bgMesh);
-    return { bgMaterial, bgGeometry };
+    return { bgMaterial, bgGeometry, bgMesh };
   }
 }
 

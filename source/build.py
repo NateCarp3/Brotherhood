@@ -272,12 +272,48 @@ r('smoothstep(-0.12, 0.38, uv.y));','smoothstep(-0.12, 0.38, uv.y)) * mix(1.0, 0
 # ---- the same keys leave the intro, turn once in the air and settle in the "Who we are" section
 r('  function onWindowResize() {\n','''  const HOME = new THREE.Vector3(0, -0.3, 0), move = new THREE.Vector3(), axis = new THREE.Vector3(), spot = new THREE.Vector3();
   const slotEl = document.getElementById("key-slot"), whoTitle = document.querySelector("#about h2"), whoText = document.querySelector("#about .two>div:last-child"), cultureText = document.getElementById("slide-4");
-  let flew = 0, rush = 0, shown = 0;
+  let flew = 0, rush = 0, shown = 0, landed = false, copied = false;
+  const phone = () => sizes.width <= 600;
+  const pageKeys = document.createElement("canvas"), pageCtx = pageKeys.getContext("2d"), PAD = 28;
+  slotEl.appendChild(pageKeys);
+  function drawLanded(W, H) {
+    if (landed !== copied) { copied = landed; pageKeys.style.visibility = landed ? "visible" : "hidden"; }
+    if (!landed) return;
+    if (modelPivot.visible) {
+      const k = renderer.getPixelRatio(), w = slotEl.clientWidth, h = slotEl.clientHeight + PAD * 2, x = slotEl.getBoundingClientRect().left, y = H * 0.58 - h / 2;
+      const cw = Math.round(w * k), ch = Math.round(h * k);
+      if (pageKeys.width !== cw || pageKeys.height !== ch) { pageKeys.width = cw; pageKeys.height = ch; }
+      const back = scene.background;
+      scene.background = null; sparkParticles.visible = false; background.bgMesh.visible = false;
+      renderer.setClearColor(0x000000, 0); renderer.render(scene, camera);
+      pageCtx.clearRect(0, 0, cw, ch);
+      pageCtx.drawImage(canvas, Math.round(x * k), Math.round(y * k), cw, ch, 0, 0, cw, ch);
+      scene.background = back; sparkParticles.visible = true; background.bgMesh.visible = true;
+    }
+    modelPivot.visible = false; // the full-screen picture shows only the background now
+  }
+  // Slow phones: if frames take too long, draw fewer pixels rather than stutter.
+  let slow = 0, frames = 0, lastFrame = 0;
+  function keepSmooth(now) {
+    if (!phone() || !readySent) return;
+    const dt = now - lastFrame; lastFrame = now;
+    if (dt > 250) return;
+    frames++; if (dt > 24) slow++;
+    if (frames >= 90) {
+      const k = renderer.getPixelRatio();
+      if (slow > 45 && k > 1.25) renderer.setPixelRatio(Math.max(1.25, k - 0.25));
+      frames = slow = 0;
+    }
+  }
   function flyKeys(W, H) {
-    const slot = slotEl.getBoundingClientRect();
+    let slot = slotEl.getBoundingClientRect();
     modelPivot.visible = slot.bottom > -80;
     // 0 = still in the intro, 1 = settled. It settles when the slot's middle has come up to 58% of the screen height.
     const landing = Math.max(H * 0.5, Math.min(slot.top + slot.height / 2 + past - H * 0.58, H - 70)); // or at the latest when the section reaches the menu bar
+    // Phones scroll the page ahead of the 3D picture, so keys drawn to follow it would wobble. Once landed they are drawn
+    // at the landing spot and copied into a small canvas that is part of the page (drawLanded), which cannot lag behind.
+    landed = phone() && past >= landing;
+    if (landed) slot = { left: slot.left, width: slot.width, height: slot.height, top: H * 0.58 - slot.height / 2 };
     const raw = Math.max(0, Math.min(1, past / landing)), q = raw * raw * (3 - 2 * raw);
     rush += (Math.min(1, Math.abs(raw - flew) * 40) - rush) * 0.08; flew = raw;
     // words the keys pass over: the new section fades in as they land, and on tall screens Culture fades out as they leave
@@ -321,6 +357,37 @@ r('const sizes = { width: window.innerWidth, height: window.innerHeight };','con
 r('uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }','uResolution: { value: new THREE.Vector2(window.innerWidth, canvas.clientHeight || window.innerHeight) }')
 r('    sizes.width = window.innerWidth;\n    sizes.height = window.innerHeight;\n','    const height = canvas.clientHeight || window.innerHeight;\n    if (sizes.width === window.innerWidth && sizes.height === height) return;\n    sizes.width = window.innerWidth;\n    sizes.height = height;\n')
 r('renderer.setSize(sizes.width, sizes.height);','renderer.setSize(sizes.width, sizes.height, false);',2)
+
+r('    renderer.render(scene, camera);\n','    if (modelPivot) drawLanded(sizes.width, sizes.height);\n    renderer.render(scene, camera);\n    keepSmooth(performance.now());\n')
+r('    alpha: false,','    alpha: true,')
+r('    keyLight.shadow.mapSize.width = 2048;\n    keyLight.shadow.mapSize.height = 2048;','    keyLight.shadow.mapSize.width = keyLight.shadow.mapSize.height = sizes.width <= 600 ? 1024 : 2048;')
+
+r('    return { bgMaterial, bgGeometry };','    return { bgMaterial, bgGeometry, bgMesh };')
+
+# ---- one fixed page length on phones: some iPhone browsers (Edge among them) resize the page when their bars slide in or
+# out, and there even svh and lvh change, so the intro changed length and everything below it leapt. Touch devices measure
+# the units once and keep them until the screen is turned. Everyone else falls through to the normal units.
+LOCK='''<script>
+(function(){
+  if(!matchMedia("(pointer:coarse)").matches) return;
+  var R=document.documentElement,width=0,small=0;
+  function lock(){
+    var p=document.createElement("div"),m={};p.style.cssText="position:fixed;top:0;width:0;visibility:hidden";R.appendChild(p);
+    ["100vh","100svh","100lvh"].forEach(function(u){p.style.height="";p.style.height=u;m[u]=p.offsetHeight||innerHeight});p.remove();
+    width=innerWidth;small=Math.min(m["100svh"],innerHeight);
+    var side=innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+    R.style.setProperty("--vh",m["100vh"]/100+"px");R.style.setProperty("--svh",small/100+"px");
+    R.style.setProperty("--lvh",Math.max(m["100lvh"],innerHeight,Math.min(side-40,innerHeight*1.3))/100+"px"); // the backdrop also covers the space the bars leave
+  }
+  lock();
+  addEventListener("resize",function(){ if(innerWidth!==width||(scrollY<5&&innerHeight<small)) lock(); });
+})();
+</script>
+'''
+import re
+i=s.index('<style'); j=s.rindex('</style>')
+css=re.sub(r'(?<![\w.-])(\d*\.?\d+)(s|l)?vh\b',lambda m:m[0] if m[0]=='1svh' and m.string[m.start()-8:m.start()]=='(height:' else f'calc({m[1]}*var(--{m[2] or ""}vh,1{m[2] or ""}vh))',s[i:j])
+s=s[:i]+LOCK+css+s[j:]
 
 # ---- "What we do" photo reel
 assert s.count('</body>')==1; s=s.replace('</body>','<script>\n'+read('reel.js')+read('stack.js')+'</script>\n</body>')
