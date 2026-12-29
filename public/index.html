@@ -407,6 +407,12 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 /* members' picture beside the timeline; shown whole, so the photographer's mark stays */
 .crew{margin:clamp(30px,3.4vw,52px) 0 0}.crew div{box-sizing:border-box;padding:clamp(6px,.7vw,12px);background:#fff;border-radius:4px;box-shadow:var(--print);rotate:-1.6deg}
 .crew img{display:block;width:100%;height:auto;background:#dbe5fb}.crew figcaption{margin-top:24px;font-size:14px;color:#eaf0ff;text-align:center;text-shadow:0 1px 10px #06154a99}
+/* the 3D keys fly in from the intro and settle here (flyKeys in build.py) */
+#after{background:none}
+#key-slot{height:clamp(270px,25vw,430px);margin-top:clamp(20px,2vw,36px)}.no3d #key-slot{display:none}
+@media(min-width:901px){.who .two>div:last-child{padding-top:8px}#after .who .two p:not(.lead){font-size:clamp(17px,1.4vw,22px)}#after .sub{margin-top:clamp(28px,2.6vw,44px)}}
+@media(max-width:900px){#key-slot{height:clamp(220px,34vw,320px)}}
+@media(max-height:540px) and (max-width:900px){#key-slot{height:200px;margin-top:8px}}
 </style>
 </head>
 <body>
@@ -490,7 +496,7 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
   <canvas id="webgl" aria-hidden="true"></canvas>
 </div>
 <div id="after">
-<section class="who" id="about"><div class="w"><div class="two"><h2>Who we are</h2><div><p class="lead">The Burlington Brotherhood is a nonprofit that gives back to Burlington, New Jersey, and invests in its young people.</p><p>We serve the educational, informational and recreational needs of our city’s African American community, with a focus on young men ages 12 to 21. Our mission is to help the community find its greatest potential, and to build the skills, knowledge and attitudes that lead to a successful, healthy and informed life.</p></div></div>
+<section class="who" id="about"><div class="w"><div class="two"><div><h2>Who we are</h2><div id="key-slot" aria-hidden="true"></div></div><div><p class="lead">The Burlington Brotherhood is a nonprofit that gives back to Burlington, New Jersey, and invests in its young people.</p><p>We serve the educational, informational and recreational needs of our city’s African American community, with a focus on young men ages 12 to 21. Our mission is to help the community find its greatest potential, and to build the skills, knowledge and attitudes that lead to a successful, healthy and informed life.</p></div></div>
 <h3 class="sub">Three keys guide what we do</h3><div class="three">
 <div><svg class="k" viewBox="0 0 64 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 8.5 12H42v6h5v-4h4v6h6v-8h4V9H20.5A9 9 0 0 0 12 3Zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" fill="currentColor" fill-rule="evenodd"/></svg><h3>College</h3><p>Scholarships, mentoring and campus visits that open doors for local students.</p></div>
 <div><svg class="k" viewBox="0 0 64 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 8.5 12H42v6h5v-4h4v6h6v-8h4V9H20.5A9 9 0 0 0 12 3Zm0 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" fill="currentColor" fill-rule="evenodd"/></svg><h3>Community</h3><p>Neighborhood clean-ups, food drives and Christmas events that bring people together.</p></div>
@@ -951,7 +957,7 @@ listeners.add(writeGrid);
 }
 
 /* ============================================================ the WebGL scene (src/lib/scene/laocoon.ts) */
-const sceneFail = (err) => { console.error("3D scene unavailable", err); loader.setSceneReady(); };
+const sceneFail = (err) => { console.error("3D scene unavailable", err); document.documentElement.classList.add("no3d"); loader.setSceneReady(); };
 
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -964,7 +970,8 @@ const portraitFraming = (aspect) => {
 };
 
 function initScene(THREE, canvas, story, hooks = {}) {
-  let modelPivot;
+  let modelPivot, keyLamp;
+  const keysSize = new THREE.Vector3(1, 1, 1);
   const keys = [];
   const timer = new THREE.Timer();
 
@@ -1056,6 +1063,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
     keyLight.shadow.camera.far = 15;
     keyLight.shadow.bias = -0.001;
     scene.add(keyLight);
+    keyLamp = keyLight;
 
     const rimLight = new THREE.DirectionalLight("#ffb63a", 2.6);
     rimLight.position.set(-5, 3, -4);
@@ -1217,6 +1225,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
     });
 
     const box = new THREE.Box3().setFromObject(statue);
+    box.getSize(keysSize).multiplyScalar(0.85);
     statue.position.sub(box.getCenter(new THREE.Vector3()));
     modelPivot = new THREE.Group();
     modelPivot.add(statue);
@@ -1250,6 +1259,42 @@ function initScene(THREE, canvas, story, hooks = {}) {
     if (disposed) return;
     scene.add(pivot);
     modelInScene = true;
+  }
+
+  const HOME = new THREE.Vector3(0, -0.3, 0), move = new THREE.Vector3(), axis = new THREE.Vector3(), spot = new THREE.Vector3();
+  const slotEl = document.getElementById("key-slot"), whoTitle = document.querySelector("#about h2"), whoText = document.querySelector("#about .two>div:last-child"), cultureText = document.getElementById("slide-4");
+  let flew = 0, rush = 0, shown = 0;
+  function flyKeys(W, H) {
+    const slot = slotEl.getBoundingClientRect();
+    modelPivot.visible = slot.bottom > -80;
+    // 0 = still in the intro, 1 = settled. It settles when the slot's middle has come up to 58% of the screen height.
+    const landing = Math.max(H * 0.5, Math.min(slot.top + slot.height / 2 + past - H * 0.58, H - 70)); // or at the latest when the section reaches the menu bar
+    const raw = Math.max(0, Math.min(1, past / landing)), q = raw * raw * (3 - 2 * raw);
+    rush += (Math.min(1, Math.abs(raw - flew) * 40) - rush) * 0.08; flew = raw;
+    // words the keys pass over: the new section fades in as they land, and on tall screens Culture fades out as they leave
+    if (raw !== shown) {
+      shown = raw;
+      const fade = (a, b) => String(Math.max(0, Math.min(1, (raw - a) / (b - a))));
+      whoText.style.opacity = fade(W > 900 ? 0.6 : 0.5, 0.92); whoTitle.style.opacity = W > 900 ? "" : fade(0.45, 0.8);
+      cultureText.style.opacity = W / H < 1.3 && raw > 0 ? String(Math.max(0, 1 - raw * 4)) : "";
+    }
+    modelPivot.position.copy(HOME); modelPivot.scale.setScalar(0.85); move.set(0, 0, 0);
+    if (q > 0) {
+      camera.updateMatrixWorld();
+      const depth = -spot.copy(HOME).applyMatrix4(camera.matrixWorldInverse).z;
+      const px = H * camera.zoom / (2 * depth * Math.tan(Math.PI * 25 / 180)); // screen pixels per scene unit at the keys
+      spot.copy(HOME).project(camera);
+      const x0 = (spot.x + 1) / 2 * W, y0 = (1 - spot.y) / 2 * H;
+      const fit = Math.min(slot.height / (keysSize.y * px), slot.width / (keysSize.x * px));
+      const dx = (slot.left + slot.width / 2 - x0) * (1 - Math.pow(1 - q, 1.7));
+      const dy = (slot.top + slot.height / 2 - y0) * q - Math.sin(raw * Math.PI) * H * 0.06; // a small hop on the way
+      move.addScaledVector(axis.setFromMatrixColumn(camera.matrixWorld, 0), dx / px).addScaledVector(axis.setFromMatrixColumn(camera.matrixWorld, 1), -dy / px);
+      modelPivot.position.add(move);
+      modelPivot.scale.setScalar(0.85 * (1 + (fit - 1) * q));
+      if (!reduced()) { modelPivot.rotation.y += q * Math.PI * 2; modelPivot.rotation.z = Math.sin(raw * Math.PI) * 0.35; }
+    } else modelPivot.rotation.z = 0;
+    // the lamp travels with the keys, so they stay lit
+    keyLamp.position.set(4, 6, 3).add(move); keyLamp.target.position.copy(move); keyLamp.target.updateMatrixWorld();
   }
 
   function onWindowResize() {
@@ -1294,7 +1339,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
     // Keys sway on the ring, more while scrolling; the chapter's key warms up
     {
       const time = timer.getElapsed();
-      const v = Math.min(1, Math.abs(targetScroll - currentScroll) * 5);
+      const v = Math.min(1, Math.abs(targetScroll - currentScroll) * 5 + rush);
       const chapter = Math.round(orbit(currentScroll) * 3) - 1;
       keys.forEach((k, i) => {
         const sway = reduced() ? 0 : Math.sin(time * 0.9 + i * 1.7) * (0.025 + v * 0.09);
@@ -1382,11 +1427,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
       });
       camera.zoom = zoom;
       camera.setViewOffset(W, H, ox, oy, W, H);
-      if (modelPivot) {
-        modelPivot.visible = past < H * 1.1;
-        const up = past / H * 2 * camera.position.distanceTo(targetLookAt) * Math.tan(Math.PI * 25 / 180) / zoom;
-        modelPivot.position.set(0, -0.3, 0).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), up);
-      }
+      if (modelPivot) flyKeys(W, H);
     }
 
     shaderUniforms.uTime.value = timer.getElapsed();
@@ -1530,6 +1571,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
             float vignette = 1.0 - dot(uv, uv) * 0.12;
             color *= vignette;
 
+            color = mix(color, vec3(0.039, 0.129, 0.408), 0.35 * uCalm); // a calmer blue behind the sections
             gl_FragColor = vec4(color, 1.0);
         }
     `;

@@ -261,16 +261,57 @@ r('    timer.update(timestamp);\n','''    past = pastStory();
 r('  let camScroll = 0;','  const scrim = document.querySelector(".scrim-bottom");\n  let camScroll = 0, past = 0, lastPast = 0;')
 r('chapters[i].title.getBoundingClientRect().top - top','chapters[i].title.getBoundingClientRect().top + lastPast - top')
 r('      camera.setViewOffset(W, H, ox, oy, W, H);\n','''      camera.setViewOffset(W, H, ox, oy, W, H);
-      if (modelPivot) {
-        modelPivot.visible = past < H * 1.1;
-        const up = past / H * 2 * camera.position.distanceTo(targetLookAt) * Math.tan(Math.PI * 25 / 180) / zoom;
-        modelPivot.position.set(0, -0.3, 0).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), up);
-      }
+      if (modelPivot) flyKeys(W, H);
 ''')
 r('shaderUniforms.uScroll.value = currentScroll;','shaderUniforms.uScroll.value = currentScroll + past / (sizes.height * 12);\n    shaderUniforms.uCalm.value = Math.min(1, past / (sizes.height * 0.8));')
 r('    uScroll: { value: 0 },','    uScroll: { value: 0 },\n    uCalm: { value: 0 },')
 r('        uniform float uScroll;','        uniform float uScroll;\n        uniform float uCalm; // 1 below the intro: softer white folds, so text stays easy to read')
 r('smoothstep(-0.12, 0.38, uv.y));','smoothstep(-0.12, 0.38, uv.y)) * mix(1.0, 0.4, uCalm);')
+
+# ---- the same keys leave the intro, turn once in the air and settle in the "Who we are" section
+r('  function onWindowResize() {\n','''  const HOME = new THREE.Vector3(0, -0.3, 0), move = new THREE.Vector3(), axis = new THREE.Vector3(), spot = new THREE.Vector3();
+  const slotEl = document.getElementById("key-slot"), whoTitle = document.querySelector("#about h2"), whoText = document.querySelector("#about .two>div:last-child"), cultureText = document.getElementById("slide-4");
+  let flew = 0, rush = 0, shown = 0;
+  function flyKeys(W, H) {
+    const slot = slotEl.getBoundingClientRect();
+    modelPivot.visible = slot.bottom > -80;
+    // 0 = still in the intro, 1 = settled. It settles when the slot's middle has come up to 58% of the screen height.
+    const landing = Math.max(H * 0.5, Math.min(slot.top + slot.height / 2 + past - H * 0.58, H - 70)); // or at the latest when the section reaches the menu bar
+    const raw = Math.max(0, Math.min(1, past / landing)), q = raw * raw * (3 - 2 * raw);
+    rush += (Math.min(1, Math.abs(raw - flew) * 40) - rush) * 0.08; flew = raw;
+    // words the keys pass over: the new section fades in as they land, and on tall screens Culture fades out as they leave
+    if (raw !== shown) {
+      shown = raw;
+      const fade = (a, b) => String(Math.max(0, Math.min(1, (raw - a) / (b - a))));
+      whoText.style.opacity = fade(W > 900 ? 0.6 : 0.5, 0.92); whoTitle.style.opacity = W > 900 ? "" : fade(0.45, 0.8);
+      cultureText.style.opacity = W / H < 1.3 && raw > 0 ? String(Math.max(0, 1 - raw * 4)) : "";
+    }
+    modelPivot.position.copy(HOME); modelPivot.scale.setScalar(0.85); move.set(0, 0, 0);
+    if (q > 0) {
+      camera.updateMatrixWorld();
+      const depth = -spot.copy(HOME).applyMatrix4(camera.matrixWorldInverse).z;
+      const px = H * camera.zoom / (2 * depth * Math.tan(Math.PI * 25 / 180)); // screen pixels per scene unit at the keys
+      spot.copy(HOME).project(camera);
+      const x0 = (spot.x + 1) / 2 * W, y0 = (1 - spot.y) / 2 * H;
+      const fit = Math.min(slot.height / (keysSize.y * px), slot.width / (keysSize.x * px));
+      const dx = (slot.left + slot.width / 2 - x0) * (1 - Math.pow(1 - q, 1.7));
+      const dy = (slot.top + slot.height / 2 - y0) * q - Math.sin(raw * Math.PI) * H * 0.06; // a small hop on the way
+      move.addScaledVector(axis.setFromMatrixColumn(camera.matrixWorld, 0), dx / px).addScaledVector(axis.setFromMatrixColumn(camera.matrixWorld, 1), -dy / px);
+      modelPivot.position.add(move);
+      modelPivot.scale.setScalar(0.85 * (1 + (fit - 1) * q));
+      if (!reduced()) { modelPivot.rotation.y += q * Math.PI * 2; modelPivot.rotation.z = Math.sin(raw * Math.PI) * 0.35; }
+    } else modelPivot.rotation.z = 0;
+    // the lamp travels with the keys, so they stay lit
+    keyLamp.position.set(4, 6, 3).add(move); keyLamp.target.position.copy(move); keyLamp.target.updateMatrixWorld();
+  }
+
+  function onWindowResize() {\n''')
+r('    const box = new THREE.Box3().setFromObject(statue);','    const box = new THREE.Box3().setFromObject(statue);\n    box.getSize(keysSize).multiplyScalar(0.85);')
+r('  let modelPivot;','  let modelPivot, keyLamp;\n  const keysSize = new THREE.Vector3(1, 1, 1);')
+r('    scene.add(keyLight);','    scene.add(keyLight);\n    keyLamp = keyLight;')
+r('const v = Math.min(1, Math.abs(targetScroll - currentScroll) * 5);','const v = Math.min(1, Math.abs(targetScroll - currentScroll) * 5 + rush);')
+r('console.error("3D scene unavailable", err);','console.error("3D scene unavailable", err); document.documentElement.classList.add("no3d");')
+r('            gl_FragColor = vec4(color, 1.0);','            color = mix(color, vec3(0.039, 0.129, 0.408), 0.35 * uCalm); // a calmer blue behind the sections\n            gl_FragColor = vec4(color, 1.0);')
 
 # ---- "What we do" photo reel
 assert s.count('</body>')==1; s=s.replace('</body>','<script>\n'+read('reel.js')+read('stack.js')+'</script>\n</body>')
