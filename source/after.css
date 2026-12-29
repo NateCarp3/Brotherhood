@@ -1,6 +1,6 @@
 
 /* ============================================================ after the story */
-.hdr{background:#fff;color:#0c2461;box-shadow:0 1px 0 #0c246122}.hdr .hdr-link{color:#0c2461}.hdr .mm-bar{background:#0c2461}.hdr .hdr-contact,.mp-contact,.give .btn{background:#f0b93a;color:#0c2461}@media(hover:hover){.hdr .hdr-contact:hover,.give .btn:hover{background:#ffd469}}.cur-inner,.cur-outer{border-color:#e0a32f}
+.hdr{background:#fff;color:#0c2461;box-shadow:0 1px 0 #0c246122}.hdr .hdr-link{color:#0c2461}.hdr .mm-bar{background:#0c2461}.hdr .hdr-contact,.mp-contact,.give .btn,.schol .btn{background:#f0b93a;color:#0c2461}@media(hover:hover){.hdr .hdr-contact:hover,.give .btn:hover,.schol .btn:hover{background:#ffd469}}.cur-inner,.cur-outer{border-color:#e0a32f}
 .hdr-link:hover{text-decoration:underline;text-underline-offset:7px}
 :focus-visible{outline:2px solid #e0a32f;outline-offset:4px}
 #after{position:relative;z-index:30;background:#fff;color:#0c2461;font-size:18px;line-height:1.6;font-weight:300}
@@ -12,7 +12,7 @@
 #after a:not(.btn){text-decoration:underline;text-underline-offset:5px}
 .btn{display:inline-flex;align-items:center;min-height:50px;padding:10px 28px;border-radius:26px;background:#fff;color:#000;font:600 16px/1.2 var(--font-sans);cursor:pointer}.btn:hover{background:#ffe3a0}
 #after .ph img{width:100%;height:100%;object-fit:cover}
-.fest,.join{color:#fff}#after :is(.fest,.join) p{color:#e6edff}.fest{background:#1746c0}
+.schol,.fest,.join{color:#fff}#after :is(.schol,.fest,.join) p{color:#e6edff}.fest{background:#1746c0}
 .two{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(32px,6vw,96px);align-items:center}
 .two .ph{aspect-ratio:3/2;overflow:hidden}
 .two h2+p{margin-top:22px}
@@ -122,9 +122,9 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(max-width:767px){#after .cr__labels{grid-template-columns:minmax(0,1fr);gap:24px}#after .cr__label:nth-child(n){grid-column:auto}}
 /* titles: blue on white sections, the intro's gold on blue sections. One gradient per line of text. */
 #after h2,#after h3,.t b{line-height:1.2em}
-#after :is(.fest,.join) :is(h2,h3){background:var(--gold) 0 0/100% 1.2em;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 7px #06154a99)}
+#after :is(.schol,.fest,.join) :is(h2,h3){background:var(--gold) 0 0/100% 1.2em;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 7px #06154a99)}
 #after .cr__label h3{line-height:1.2em}
-@media(forced-colors:active){#after :is(.fest,.join) :is(h2,h3){background:none;color:CanvasText}}
+@media(forced-colors:active){#after :is(.schol,.fest,.join) :is(h2,h3){background:none;color:CanvasText}}
 /* festival photo stack (source/stack.js): a pile of prints you can throw, tap or watch */
 .fest{overflow:clip}.prints{min-width:0;padding:clamp(8px,2vw,28px)}
 .stack{position:relative;aspect-ratio:3/2;outline:none}
@@ -148,3 +148,14 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 #slide-1-img .img-wrap{scale:.92}
 @media(max-aspect-ratio:129/100){#slide-1-img .img-wrap{scale:.9}}
 @media(max-height:540px) and (min-aspect-ratio:13/10){.pics .img-wrap{scale:.86;transform-origin:50% 20%}}
+/* scholarship: two overlapping prints beside the details */
+.schol{background:#0c2a7d;overflow:clip}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin-top:32px}#after .act p{flex:1 1 15em}
+.grads{position:relative;aspect-ratio:10/9;min-width:0}
+.print{position:absolute;box-sizing:border-box;padding:clamp(6px,.7vw,12px);background:#fff;border-radius:4px;box-shadow:var(--print)}
+.print img{display:block;width:100%;height:100%;object-fit:cover}
+.p1{left:4%;top:3%;width:88%;height:62%;rotate:-2.4deg}.p1 img{object-position:32% 30%}
+.p2{right:3%;bottom:2%;width:42%;height:56%;rotate:3deg}.p2 img{object-position:50% 45%}
+@media(min-width:901px){.schol .two{grid-template-columns:1fr 1.1fr}}
+@media(min-width:768px) and (max-width:1199px){.hdr-brand span{display:none}}
+@media(min-width:768px) and (max-width:850px){.hdr-nav{gap:10px}.hdr-link{font-size:11.5px}}
