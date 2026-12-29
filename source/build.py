@@ -225,18 +225,13 @@ r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = 
 r('camera.position.lerp(targetPos, 0.025);','camera.position.copy(targetPos);')
 r('Math.sin(currentScroll * Math.PI)','Math.sin(camScroll * Math.PI)',2)
 # ---- "What we do" photo reel
-assert s.count('</body>')==1; s=s.replace('</body>','<script>\n'+read('reel.js')+'</script>\n</body>')
+assert s.count('</body>')==1; s=s.replace('</body>','<script>\n'+read('reel.js')+read('stack.js')+'</script>\n</body>')
 (HERE.parent/'index.html').write_text(s,encoding='utf-8',newline='\n')
 
-# Online version: leaves out the watermarked festival photos and asks search engines to stay away.
-# After the photographer gives permission set FESTIVAL_PHOTOS_OK = True. At launch set DRAFT = False.
-FESTIVAL_PHOTOS_OK = False
+# Online version: asks search engines to stay away while this is a draft.
+# At launch set DRAFT = False.
 DRAFT = True
 web=s
-if not FESTIVAL_PHOTOS_OK:
-    web,n=re.subn(r'<div class="w gal">.*?</div><p class="w credit">.*?</p>','',web,flags=re.S); assert n==1
-    # the banner photo carries the same photographer's mark, so show the riverfront instead
-    web,n=re.subn(r'bfhf2014l064\.jpg" alt="[^"]*"','waterfront.jpg" alt="A person looking out over the river in Burlington"',web); assert n==1
 if DRAFT:
     assert web.count('<title>')==1
     web=web.replace('<title>','<meta name="robots" content="noindex, nofollow">\n<title>')

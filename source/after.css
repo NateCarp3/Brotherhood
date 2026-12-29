@@ -31,9 +31,6 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(max-width:900px){.two,.three,.foot{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){#after{font-size:17px}}
 @media(min-width:768px) and (max-width:1000px){.hdr-nav{gap:16px}.hdr-brand span{display:none}}
-.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:clamp(40px,5vw,72px)!important}.gal a{display:block;aspect-ratio:3/2;overflow:hidden}
-#after .gal img{width:100%;height:100%;object-fit:cover;object-position:left bottom}#after .credit{max-width:none;margin-top:16px;font-size:15px;color:#e6edff}
-@media(max-width:560px){.gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 .copy{text-shadow:0 1px 14px rgba(9,32,104,.9)}
 @media(min-width:1280px){#s2-copy{margin-left:calc(25vw + 40px)}#slide-4 .copy{max-width:min(25vw,400px)}}
 /* opening screen: title at the top, three words at the bottom */
@@ -129,3 +126,15 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 #after :is(.fest,.join) :is(h2,h3){background-image:var(--gold);filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 7px #06154a99)}
 #after .cr__label h3{line-height:1.2em}
 @media(forced-colors:active){#after h2,#after h3,.t b{background:none;color:CanvasText}}
+/* festival photo stack (source/stack.js): a pile of prints you can throw, tap or watch */
+.fest{overflow:clip}.prints{min-width:0;padding:clamp(8px,2vw,28px)}
+.stack{position:relative;aspect-ratio:3/2;outline:none}
+.stack-card{position:absolute;inset:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;will-change:transform}
+.stack-card[data-top]{cursor:grab;touch-action:pan-y}.stack.drag .stack-card[data-top]{cursor:grabbing}
+.stack-face{position:absolute;inset:clamp(-12px,-.7vw,-6px);padding:clamp(6px,.7vw,12px);background:#fff;border-radius:4px;box-shadow:0 14px 34px -10px #00000073,0 3px 8px -2px #0000002e;will-change:transform}
+/* the photographer's name sits at the bottom left, so a photo is only ever trimmed at the top */
+#after .stack-face img{display:block;width:100%;height:100%;object-fit:cover;object-position:left bottom;background:#dbe5fb;pointer-events:none}
+.stack-shade{position:absolute;inset:0;border-radius:4px;background:#06154a;opacity:0;pointer-events:none}
+.stack:focus-visible .stack-card[data-top] .stack-face{outline:3px solid #ffd469;outline-offset:4px}
+#after .prints .credit{margin-top:clamp(30px,3.4vw,52px);font-size:14px;text-align:center}
+@media(min-width:901px){.fest .two{grid-template-columns:1.2fr 1fr}}
