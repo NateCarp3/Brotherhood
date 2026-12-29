@@ -108,3 +108,13 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(max-width:560px){.cr__labels{grid-template-columns:minmax(0,1fr);gap:18px}}
 /* if a photo can't load, show the others in a plain row */
 .cr--plain .cr__band{height:auto;margin-block:32px}.cr--plain :is(canvas,.cr__blur){display:none}.cr--plain .cr__sr{position:static;width:auto;height:auto;clip-path:none;display:flex;gap:16px;overflow-x:auto;padding-inline:24px}.cr--plain .cr__sr img{height:220px;width:auto;max-width:none}
+/* one font for the whole site: the intro's engraved capitals (bold for headings, medium for text) */
+.hdr-brand,.hdr-contact,.btn{font-weight:700}.hdr-link{font-weight:700;font-size:13px;letter-spacing:.2px}.hdr-nav{gap:20px}.mp-label{font-weight:700;font-size:clamp(28px,8.4vw,44px)}
+#after{font-weight:500;font-size:17px;line-height:1.65}
+#after h2,#after h3{font-weight:700;line-height:1.15}#after h2{font-size:clamp(29px,4.3vw,64px)}#after h3{font-size:clamp(21px,1.75vw,27px)}
+.t b{font-weight:700;font-size:21px}dt,.names b{font-weight:700}
+#after .cr__label h3{font-size:clamp(17px,1.35vw,24px);line-height:1.25}#after .cr__label p{font-size:15px;line-height:1.55}
+@media(min-width:768px) and (max-width:1000px){.hdr-nav{gap:13px}.hdr-link{font-size:12px}}
+@media(max-width:560px){#after{font-size:16px}}
+@media(max-width:430px){.hdr-brand{font-size:14px}}
+.foot a{font-size:16px}@media(min-width:901px){.foot{grid-template-columns:auto auto auto;justify-content:space-between;gap:32px}.foot a{white-space:nowrap}}@media(max-width:374px){.foot a{font-size:13px}}
