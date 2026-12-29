@@ -185,3 +185,13 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(forced-colors:active){#after h2,#after h3,.t b{background:none;color:CanvasText}}
 /* small headings: a lighter gold, since the dark band of the big gradient swallows thin letters */
 #after h3,.t b{--gold:linear-gradient(180deg,#ffeeb5 16%,#fbd06a 42%,#eeb040 60%,#ffd980 72%,#efb54a 94%)}
+/* who we are */
+.who .two{align-items:start;grid-template-columns:1fr 1.35fr}
+#after .lead{font-size:clamp(21px,2vw,31px);line-height:1.4;color:#fff;max-width:none;margin-bottom:20px}
+#after .sub{margin-top:clamp(44px,5vw,76px)}#after .who .three{margin:24px 0 0}
+.who .three>div{border-top:1px solid #ffffff59;padding-top:24px}.k{display:block;width:64px;height:24px;color:#f4c04e;margin-bottom:14px;filter:drop-shadow(0 2px 5px #06154a99)}
+#after .who .three p{margin-bottom:0}
+@media(max-width:900px){.who .two{grid-template-columns:minmax(0,1fr);gap:22px}#after .who .three{gap:28px}}
+@media(min-width:768px) and (max-width:1279px){.hdr-brand span{display:none}}
+@media(max-width:899px){.hdr-link.wide{display:none}}
+#after .who{padding-block:clamp(60px,6vw,110px) clamp(48px,5vw,90px)}

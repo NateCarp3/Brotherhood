@@ -41,7 +41,7 @@ i=s.index('    <header class="hdr">'); j=s.index('</header>',i)+9; s=s[:i]+s[j:]
 hdr=f'''  <header class="hdr" id="hdr">
     <a href="#top" class="hdr-brand ir" data-beat="380"><img src="{mark}" alt=""><span>Burlington Brotherhood</span></a>
     <nav class="hdr-nav ir" data-beat="470" aria-label="Main">
-      <a class="hdr-link" href="#slide-2" data-story="1">College</a><a class="hdr-link" href="#slide-3" data-story="2">Community</a><a class="hdr-link" href="#slide-4" data-story="3">Culture</a><a class="hdr-link" href="#scholarship" data-to>Scholarship</a><a class="hdr-link" href="#work" data-to>What we do</a><a class="hdr-link" href="#join" data-to>Get involved</a>
+      <a class="hdr-link" href="#slide-2" data-story="1">College</a><a class="hdr-link" href="#slide-3" data-story="2">Community</a><a class="hdr-link" href="#slide-4" data-story="3">Culture</a><a class="hdr-link wide" href="#about" data-to>Who we are</a><a class="hdr-link" href="#scholarship" data-to>Scholarship</a><a class="hdr-link" href="#work" data-to>What we do</a><a class="hdr-link" href="#join" data-to>Get involved</a>
     </nav>
     <div class="hdr-right ir" data-beat="560"><a href="#give" data-to class="hdr-contact">Donate</a>
       <button type="button" class="mm-btn" aria-expanded="false" aria-controls="menu-panel" aria-label="Open menu"><span class="mm-bars"><span class="mm-bar t"></span><span class="mm-bar b"></span></span></button></div>
@@ -119,7 +119,7 @@ setInterval(() => {
 }, 150);
 cue.addEventListener("click", () => {
   const next = NAV_TARGETS.find((t) => t > window.scrollY / storyMax() + 0.04);
-  if (next === undefined) goTo("#scholarship"); else lenis.scrollTo(storyMax() * next, { duration: 2.4 });
+  if (next === undefined) goTo("#about"); else lenis.scrollTo(storyMax() * next, { duration: 2.4 });
 });
 
 /* ============================================================ grid dots + story dashes */''')
@@ -131,6 +131,7 @@ cut('  <ol class="mp-list">','</nav>\n\n<script>','''  <ol class="mp-list">
     <li class="mp-item"><a class="mp-link" href="#slide-2" data-chapter="1"><span class="mp-label">College</span></a></li>
     <li class="mp-item"><a class="mp-link" href="#slide-3" data-chapter="2"><span class="mp-label">Community</span></a></li>
     <li class="mp-item"><a class="mp-link" href="#slide-4" data-chapter="3"><span class="mp-label">Culture</span></a></li>
+    <li class="mp-item"><a class="mp-link" href="#about" data-sec><span class="mp-label">Who we are</span></a></li>
     <li class="mp-item"><a class="mp-link" href="#scholarship" data-sec><span class="mp-label">Scholarship</span></a></li>
     <li class="mp-item"><a class="mp-link" href="#work" data-sec><span class="mp-label">What we do</span></a></li>
     <li class="mp-item"><a class="mp-link" href="#join" data-sec><span class="mp-label">Get involved</span></a></li>
