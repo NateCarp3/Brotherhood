@@ -14,7 +14,7 @@ FINISH='gold'  # or 'steel': the footer's 3D logo
 LOGOS=HERE.parent/'logo'
 def uri(p,m): return f'data:{m};base64,'+base64.b64encode((LOGOS/p).read_bytes()).decode()
 mark=uri('bbh-keys-black.svg','image/svg+xml')
-logo=uri(f'bbh-logo-3d-{FINISH}-for-light-bg.webp','image/webp')
+logo=uri(f'bbh-logo-3d-{FINISH}-for-dark-bg.webp','image/webp')
 P='https://burlingtonbrotherhood.com/images/bbh/'
 G='https://burlingtonbrotherhood.com/images/gallery/'
 D='Burlington Brotherhood Inc. is a 501(c)(3) nonprofit serving young people in Burlington, New Jersey through college, community and culture.'
@@ -175,7 +175,6 @@ r('let gltfModel, modelPivot, mixer;','let modelPivot;\n  const keys = [];')
 r('    if (mixer) {\n      mixer.update(deltaTime);\n    }\n\n','')
 r('  loadModel();\n','  buildKeys();\n')
 cut('  // The bronze horse','  // The statue joins',read('keys.js')+'\n')
-r('    timer.update(timestamp);\n','    timer.update(timestamp);\n    if (readySent && window.scrollY > storyMax() + window.innerHeight) return; // story is off screen\n')
 r('    // Sparks: rise, sway','''    // Keys sway on the ring, more while scrolling; the chapter's key warms up
     {
       const time = timer.getElapsed();
@@ -244,6 +243,38 @@ r('    const phi = currentScroll * Math.PI * 2.0;','    camScroll += (orbit(curr
 r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img"),\n    chapters = [2, 3, 4].map((n) => ({ pics: [...document.querySelectorAll("#pics-" + n + " .img-wrap")], title: document.querySelector("#slide-" + n + " .title") }));\n  let camScroll = 0;')
 r('camera.position.lerp(targetPos, 0.025);','camera.position.copy(targetPos);')
 r('Math.sin(currentScroll * Math.PI)','Math.sin(camScroll * Math.PI)',2)
+# ---- the intro's background carries on behind the whole site; the keys and the last chapter scroll away with the intro
+r('const storyMax = () =>','''const stageEl = document.getElementById("stage");
+// How far the page has moved past the intro, in pixels.
+const pastStory = () => Math.max(0, window.scrollY - storyMax());
+const storyMax = () =>''')
+r('    timer.update(timestamp);\n','''    // Below the intro nothing but the slow background moves, so every other frame is enough unless the page is scrolling.
+    past = pastStory();
+    if (past > sizes.height && !resized && performance.now() - lastScroll > 200 && (skip = !skip)) return;
+    resized = false;
+    timer.update(timestamp);
+    if (readySent && past !== lastPast) {
+      stageEl.style.transform = past ? `translateY(${-past}px)` : "";
+      stageEl.style.visibility = past > sizes.height * 1.1 ? "hidden" : "";
+      scrim.style.opacity = past ? Math.max(0, 1 - past / (sizes.height * 0.12)) : ""; // no hard edge where the intro ends
+      lastPast = past;
+    }
+''')
+r('  let camScroll = 0;','  const scrim = document.querySelector(".scrim-bottom");\n  let camScroll = 0, past = 0, lastPast = 0, skip = false, resized = false;')
+r('  function onWindowResize() {\n','  function onWindowResize() {\n    resized = true;\n')
+r('chapters[i].title.getBoundingClientRect().top - top','chapters[i].title.getBoundingClientRect().top + lastPast - top')
+r('      camera.setViewOffset(W, H, ox, oy, W, H);\n','''      camera.setViewOffset(W, H, ox, oy, W, H);
+      if (modelPivot) {
+        modelPivot.visible = past < H * 1.1;
+        const up = past / H * 2 * camera.position.distanceTo(targetLookAt) * Math.tan(Math.PI * 25 / 180) / zoom;
+        modelPivot.position.set(0, -0.3, 0).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion), up);
+      }
+''')
+r('shaderUniforms.uScroll.value = currentScroll;','shaderUniforms.uScroll.value = currentScroll + past / (sizes.height * 12);\n    shaderUniforms.uCalm.value = Math.min(1, past / (sizes.height * 0.8));')
+r('    uScroll: { value: 0 },','    uScroll: { value: 0 },\n    uCalm: { value: 0 },')
+r('        uniform float uScroll;','        uniform float uScroll;\n        uniform float uCalm; // 1 below the intro: softer white folds, so text stays easy to read')
+r('smoothstep(-0.12, 0.38, uv.y));','smoothstep(-0.12, 0.38, uv.y)) * mix(1.0, 0.4, uCalm);')
+
 # ---- "What we do" photo reel
 assert s.count('</body>')==1; s=s.replace('</body>','<script>\n'+read('reel.js')+read('stack.js')+'</script>\n</body>')
 (HERE.parent/'index.html').write_text(s,encoding='utf-8',newline='\n')

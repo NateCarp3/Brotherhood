@@ -173,3 +173,15 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(max-width:600px){#cue:not(.open){min-height:34px;padding-block:4px;bottom:calc(5px + env(safe-area-inset-bottom))}}
 @media(min-width:601px) and (max-aspect-ratio:129/100){#cue.open{white-space:nowrap;width:auto;font-size:16px}}
 @media(max-height:540px) and (min-aspect-ratio:13/10){#cue{min-height:32px;padding-block:3px;bottom:5px}#cue:not(.open){left:67%}#cue.open{left:49%;bottom:8px}}
+/* the intro's moving blue background runs behind the whole site: clear sections, gold titles, light text */
+#after{background:linear-gradient(#0a216800,#0a216859 70vh);color:#fff}
+.schol,.fest,.join{background:none}
+#after p{color:#eaf0ff}#after .names b{color:#ffe08a}
+#after h2,#after h3,.t b{background:var(--gold) 0 0/100% 1.2em;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 7px #06154a99)}
+#after p,#after dd,#after li,#after .foot{text-shadow:0 1px 10px #06154a99}
+.t li{border-color:#ffffff40}.cr__label{border-color:#ffffff59}.cr__label.on{border-color:#ffd469}
+#after footer{border-top:1px solid #ffffff40}#after .legal{color:#d5e0ff}
+:focus-visible{outline-color:#ffd469}.hdr :focus-visible{outline-color:#b57a12}
+@media(forced-colors:active){#after h2,#after h3,.t b{background:none;color:CanvasText}}
+/* small headings: a lighter gold, since the dark band of the big gradient swallows thin letters */
+#after h3,.t b{--gold:linear-gradient(180deg,#ffeeb5 16%,#fbd06a 42%,#eeb040 60%,#ffd980 72%,#efb54a 94%)}
