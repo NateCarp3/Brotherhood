@@ -195,3 +195,6 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(min-width:768px) and (max-width:1279px){.hdr-brand span{display:none}}
 @media(max-width:899px){.hdr-link.wide{display:none}}
 #after .who{padding-block:clamp(60px,6vw,110px) clamp(48px,5vw,90px)}
+/* members' picture beside the timeline; shown whole, so the photographer's mark stays */
+.crew{margin:clamp(30px,3.4vw,52px) 0 0}.crew div{box-sizing:border-box;padding:clamp(6px,.7vw,12px);background:#fff;border-radius:4px;box-shadow:var(--print);rotate:-1.6deg}
+.crew img{display:block;width:100%;height:auto;background:#dbe5fb}.crew figcaption{margin-top:24px;font-size:14px;color:#eaf0ff;text-align:center;text-shadow:0 1px 10px #06154a99}
