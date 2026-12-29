@@ -216,3 +216,16 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 #cue.open{bottom:calc(10px + env(safe-area-inset-bottom))}
 #slide-1-img{bottom:calc(56px + env(safe-area-inset-bottom) + 2.14*var(--w1))}}
 @media(max-width:600px) and (max-aspect-ratio:129/100){#slide-1{left:0;width:100%;padding-inline:0}#slide-1 #s1-title,#slide-1 #s1-words{margin-inline:0;padding-inline:0;width:100%;max-width:none;text-align:center}}
+/* phones, College / Community / Culture: two pictures above, one below, the keys in the middle of the triangle */
+@media(max-width:600px) and (max-aspect-ratio:129/100){
+.pics{--a:calc(100vh - 322px)}@supports(height:1svh){.pics{--a:calc(100svh - 322px)}}
+.pics .g1,#pics-4 .g1{--x:1.5vw;--y:80px;--w:38vw;--h:calc(var(--a)*.36)}
+.pics .g2,#pics-4 .g2{--x:60.5vw;--y:80px;--w:38vw;--h:calc(var(--a)*.36)}
+.pics .g3,#pics-4 .g3{--x:25vw;--y:calc(80px + var(--a)*.69);--w:50vw;--h:calc(var(--a)*.32)}}
+@media(max-width:600px) and (max-aspect-ratio:129/100){#pics-4 .g3{--w:min(46vw,calc(var(--a)*.35));--x:calc(50vw - var(--w)/2)}#pics-4 .g3 img{object-position:50% 38%}}
+#cue.open{min-width:0}
+/* steady on phones: pinned with sticky at the always-visible height; the canvas keeps the tallest height (see build.py) */
+#stage{position:sticky;height:100vh;box-sizing:border-box}#webgl{width:100vw;height:100vh}
+@supports(height:1svh){#stage{height:100svh}#webgl{height:100lvh}.scrim-bottom{bottom:calc(100svh - 100lvh)}}
+#stage :is(#slide-1-img,.pics,#cue){position:absolute}
+@supports(height:1svh){@media(max-width:600px) and (max-aspect-ratio:129/100){#slide-1-img{height:min(67vw,29svh)}}}

@@ -425,6 +425,19 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 #cue.open{bottom:calc(10px + env(safe-area-inset-bottom))}
 #slide-1-img{bottom:calc(56px + env(safe-area-inset-bottom) + 2.14*var(--w1))}}
 @media(max-width:600px) and (max-aspect-ratio:129/100){#slide-1{left:0;width:100%;padding-inline:0}#slide-1 #s1-title,#slide-1 #s1-words{margin-inline:0;padding-inline:0;width:100%;max-width:none;text-align:center}}
+/* phones, College / Community / Culture: two pictures above, one below, the keys in the middle of the triangle */
+@media(max-width:600px) and (max-aspect-ratio:129/100){
+.pics{--a:calc(100vh - 322px)}@supports(height:1svh){.pics{--a:calc(100svh - 322px)}}
+.pics .g1,#pics-4 .g1{--x:1.5vw;--y:80px;--w:38vw;--h:calc(var(--a)*.36)}
+.pics .g2,#pics-4 .g2{--x:60.5vw;--y:80px;--w:38vw;--h:calc(var(--a)*.36)}
+.pics .g3,#pics-4 .g3{--x:25vw;--y:calc(80px + var(--a)*.69);--w:50vw;--h:calc(var(--a)*.32)}}
+@media(max-width:600px) and (max-aspect-ratio:129/100){#pics-4 .g3{--w:min(46vw,calc(var(--a)*.35));--x:calc(50vw - var(--w)/2)}#pics-4 .g3 img{object-position:50% 38%}}
+#cue.open{min-width:0}
+/* steady on phones: pinned with sticky at the always-visible height; the canvas keeps the tallest height (see build.py) */
+#stage{position:sticky;height:100vh;box-sizing:border-box}#webgl{width:100vw;height:100vh}
+@supports(height:1svh){#stage{height:100svh}#webgl{height:100lvh}.scrim-bottom{bottom:calc(100svh - 100lvh)}}
+#stage :is(#slide-1-img,.pics,#cue){position:absolute}
+@supports(height:1svh){@media(max-width:600px) and (max-aspect-ratio:129/100){#slide-1-img{height:min(67vw,29svh)}}}
 </style>
 </head>
 <body>
@@ -481,7 +494,7 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
         <h2 class="title" aria-label="Culture" data-lines="Culture"></h2>
         <p class="copy mw-copy mw-lg mw-none">Culture shapes our values, our hopes and the way we see the world. Every summer we celebrate it together on the riverfront.</p>
       </section>
-      <button type="button" id="cue"><span>Scroll down to explore</span><svg viewBox="0 0 16 20" width="14" height="18" aria-hidden="true"><path d="M8 1v17M1.5 11.5 8 18l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="cue"><span>Scroll</span><svg viewBox="0 0 16 20" width="14" height="18" aria-hidden="true"><path d="M8 1v17M1.5 11.5 8 18l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </main>
   </div>
 
@@ -709,7 +722,7 @@ const storyEl = document.getElementById("story");
 const stageEl = document.getElementById("stage");
 // How far the page has moved past the intro, in pixels.
 const pastStory = () => Math.max(0, window.scrollY - storyMax());
-const storyMax = () => storyEl.offsetHeight - window.innerHeight;
+const storyMax = () => storyEl.offsetHeight - stageEl.offsetHeight;
 let target = 0, current = 0, lastTick = performance.now();
 const listeners = new Set();
 const tick = () => {
@@ -863,16 +876,13 @@ listeners.add((scroll) => pictures.forEach(({ range, els }) => {
 }));
 
 /* ============================================================ scroll note: on the opening screen, and again whenever someone pauses in the intro */
-const cue = document.getElementById("cue"), cueText = cue.firstElementChild;
+const cue = document.getElementById("cue");
 let lastScroll = performance.now();
 window.addEventListener("scroll", () => { lastScroll = performance.now(); }, { passive: true });
 setInterval(() => {
   const y = window.scrollY, s = y / storyMax(), opening = s < 0.02;
   const show = slidesOpen && s < 1.02 && (opening || performance.now() - lastScroll > 2200);
-  if (show && !cue.classList.contains("on")) {
-    cue.classList.toggle("open", opening);
-    cueText.textContent = opening ? "Scroll down to explore" : "Keep scrolling";
-  }
+  if (show && !cue.classList.contains("on")) cue.classList.toggle("open", opening);
   cue.classList.toggle("on", show && cue.classList.contains("open") === opening);
 }, 150);
 cue.addEventListener("click", () => {
@@ -994,7 +1004,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
 
   const shaderUniforms = {
     uTime: { value: 0 },
-    uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+    uResolution: { value: new THREE.Vector2(window.innerWidth, canvas.clientHeight || window.innerHeight) },
     uMouse: { value: new THREE.Vector2(0, 0) },
     uScroll: { value: 0 },
     uCalm: { value: 0 },
@@ -1004,7 +1014,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
   const sparkCount = 450;
   const sparkData = [];
 
-  const sizes = { width: window.innerWidth, height: window.innerHeight };
+  const sizes = { width: window.innerWidth, height: canvas.clientHeight || window.innerHeight };
 
   let rafId = 0;
   let disposed = false;
@@ -1034,7 +1044,7 @@ function initScene(THREE, canvas, story, hooks = {}) {
     alpha: false,
     powerPreference: "high-performance",
   });
-  renderer.setSize(sizes.width, sizes.height);
+  renderer.setSize(sizes.width, sizes.height, false);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -1310,13 +1320,15 @@ function initScene(THREE, canvas, story, hooks = {}) {
   }
 
   function onWindowResize() {
+    const height = canvas.clientHeight || window.innerHeight;
+    if (sizes.width === window.innerWidth && sizes.height === height) return;
     sizes.width = window.innerWidth;
-    sizes.height = window.innerHeight;
+    sizes.height = height;
 
     camera.aspect = sizes.width / sizes.height;
     camera.updateProjectionMatrix();
 
-    renderer.setSize(sizes.width, sizes.height);
+    renderer.setSize(sizes.width, sizes.height, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
     shaderUniforms.uResolution.value.set(sizes.width, sizes.height);
@@ -1327,7 +1339,6 @@ function initScene(THREE, canvas, story, hooks = {}) {
     past = pastStory();
     timer.update(timestamp);
     if (readySent && past !== lastPast) {
-      stageEl.style.transform = past ? `translateY(${-past}px)` : "";
       stageEl.style.visibility = past > sizes.height * 1.1 ? "hidden" : "";
       scrim.style.opacity = past ? Math.max(0, 1 - past / (sizes.height * 0.12)) : ""; // no hard edge where the intro ends
       lastPast = past;
@@ -1431,7 +1442,9 @@ function initScene(THREE, canvas, story, hooks = {}) {
       [coll, comm, cult].forEach((w, i) => {
         if (w <= 0) return;
         if (W / H < 1.3) {
-          const top = Math.max(...chapters[i].pics.map((e) => e.offsetTop + e.offsetHeight * 0.95)), room = chapters[i].title.getBoundingClientRect().top + lastPast - top;
+          const p = chapters[i].pics, phone = W <= 600;
+          const top = phone ? p[0].offsetTop + p[0].offsetHeight * 0.45 : Math.max(...p.map((e) => e.offsetTop + e.offsetHeight * 0.95));
+          const room = (phone ? p[2].offsetTop + p[2].offsetHeight * 0.03 : chapters[i].title.getBoundingClientRect().top + lastPast) - top;
           const fit = Math.min(1, room * 0.94 / (0.52 * H));
           zoom -= (1 - fit) * w;
           oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * w;

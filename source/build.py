@@ -73,7 +73,7 @@ cut('    <main>','    </main>',f'''    <main>
         <h2 class="title" aria-label="Culture" data-lines="Culture"></h2>
         <p class="copy mw-copy mw-lg mw-none">Culture shapes our values, our hopes and the way we see the world. Every summer we celebrate it together on the riverfront.</p>
       </section>
-      <button type="button" id="cue"><span>Scroll down to explore</span><svg viewBox="0 0 16 20" width="14" height="18" aria-hidden="true"><path d="M8 1v17M1.5 11.5 8 18l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="cue"><span>Scroll</span><svg viewBox="0 0 16 20" width="14" height="18" aria-hidden="true"><path d="M8 1v17M1.5 11.5 8 18l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 ''')
 r('<canvas id="webgl" aria-hidden="true"></canvas>\n</div>','<canvas id="webgl" aria-hidden="true"></canvas>\n</div>\n'+read('after.html').replace('IMG/',P).replace('LOGO',logo))
 r('<div id="story">','<div id="story"><span id="top"></span>')
@@ -105,16 +105,13 @@ listeners.add((scroll) => pictures.forEach(({ range, els }) => {
 }));
 
 /* ============================================================ scroll note: on the opening screen, and again whenever someone pauses in the intro */
-const cue = document.getElementById("cue"), cueText = cue.firstElementChild;
+const cue = document.getElementById("cue");
 let lastScroll = performance.now();
 window.addEventListener("scroll", () => { lastScroll = performance.now(); }, { passive: true });
 setInterval(() => {
   const y = window.scrollY, s = y / storyMax(), opening = s < 0.02;
   const show = slidesOpen && s < 1.02 && (opening || performance.now() - lastScroll > 2200);
-  if (show && !cue.classList.contains("on")) {
-    cue.classList.toggle("open", opening);
-    cueText.textContent = opening ? "Scroll down to explore" : "Keep scrolling";
-  }
+  if (show && !cue.classList.contains("on")) cue.classList.toggle("open", opening);
   cue.classList.toggle("on", show && cue.classList.contains("open") === opening);
 }, 150);
 cue.addEventListener("click", () => {
@@ -252,7 +249,6 @@ const storyMax = () =>''')
 r('    timer.update(timestamp);\n','''    past = pastStory();
     timer.update(timestamp);
     if (readySent && past !== lastPast) {
-      stageEl.style.transform = past ? `translateY(${-past}px)` : "";
       stageEl.style.visibility = past > sizes.height * 1.1 ? "hidden" : "";
       scrim.style.opacity = past ? Math.max(0, 1 - past / (sizes.height * 0.12)) : ""; // no hard edge where the intro ends
       lastPast = past;
@@ -260,6 +256,11 @@ r('    timer.update(timestamp);\n','''    past = pastStory();
 ''')
 r('  let camScroll = 0;','  const scrim = document.querySelector(".scrim-bottom");\n  let camScroll = 0, past = 0, lastPast = 0;')
 r('chapters[i].title.getBoundingClientRect().top - top','chapters[i].title.getBoundingClientRect().top + lastPast - top')
+# phones: the ring hangs between the two upper pictures and the keys end above the lower one
+r('          const top = Math.max(...chapters[i].pics.map((e) => e.offsetTop + e.offsetHeight * 0.95)), room = chapters[i].title.getBoundingClientRect().top + lastPast - top;',
+  '''          const p = chapters[i].pics, phone = W <= 600;
+          const top = phone ? p[0].offsetTop + p[0].offsetHeight * 0.45 : Math.max(...p.map((e) => e.offsetTop + e.offsetHeight * 0.95));
+          const room = (phone ? p[2].offsetTop + p[2].offsetHeight * 0.03 : chapters[i].title.getBoundingClientRect().top + lastPast) - top;''')
 r('      camera.setViewOffset(W, H, ox, oy, W, H);\n','''      camera.setViewOffset(W, H, ox, oy, W, H);
       if (modelPivot) flyKeys(W, H);
 ''')
@@ -312,6 +313,14 @@ r('    scene.add(keyLight);','    scene.add(keyLight);\n    keyLamp = keyLight;'
 r('const v = Math.min(1, Math.abs(targetScroll - currentScroll) * 5);','const v = Math.min(1, Math.abs(targetScroll - currentScroll) * 5 + rush);')
 r('console.error("3D scene unavailable", err);','console.error("3D scene unavailable", err); document.documentElement.classList.add("no3d");')
 r('            gl_FragColor = vec4(color, 1.0);','            color = mix(color, vec3(0.039, 0.129, 0.408), 0.35 * uCalm); // a calmer blue behind the sections\n            gl_FragColor = vec4(color, 1.0);')
+
+# ---- steady on phones: a phone's address bar slides in and out while scrolling and changes the window height. The intro is
+# pinned by CSS (sticky) at the height that is always visible, and the 3D canvas keeps the full height, so neither ever resizes.
+r('const storyMax = () => storyEl.offsetHeight - window.innerHeight;','const storyMax = () => storyEl.offsetHeight - stageEl.offsetHeight;')
+r('const sizes = { width: window.innerWidth, height: window.innerHeight };','const sizes = { width: window.innerWidth, height: canvas.clientHeight || window.innerHeight };')
+r('uResolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }','uResolution: { value: new THREE.Vector2(window.innerWidth, canvas.clientHeight || window.innerHeight) }')
+r('    sizes.width = window.innerWidth;\n    sizes.height = window.innerHeight;\n','    const height = canvas.clientHeight || window.innerHeight;\n    if (sizes.width === window.innerWidth && sizes.height === height) return;\n    sizes.width = window.innerWidth;\n    sizes.height = height;\n')
+r('renderer.setSize(sizes.width, sizes.height);','renderer.setSize(sizes.width, sizes.height, false);',2)
 
 # ---- "What we do" photo reel
 assert s.count('</body>')==1; s=s.replace('</body>','<script>\n'+read('reel.js')+read('stack.js')+'</script>\n</body>')
