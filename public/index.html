@@ -413,6 +413,12 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(min-width:901px){.who .two>div:last-child{padding-top:8px}#after .who .two p:not(.lead){font-size:clamp(17px,1.4vw,22px)}#after .sub{margin-top:clamp(28px,2.6vw,44px)}}
 @media(max-width:900px){#key-slot{height:clamp(220px,34vw,320px)}}
 @media(max-height:540px) and (max-width:900px){#key-slot{height:200px;margin-top:8px}}
+/* phones: College and Culture share a line with a gold dot between them, Community below, and the scroll note underneath */
+@media(max-width:600px) and (max-aspect-ratio:129/100){
+#slide-1 #s1-words{display:flex;flex-wrap:wrap;align-items:center;column-gap:.36em;margin-bottom:calc(1.12*var(--w1))}
+#s1-words span{order:1}#s1-words span:nth-child(n+2){order:3}#s1-words span:nth-child(3){flex-basis:100%}
+#s1-words::before{content:"";order:2;width:.27em;height:.27em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#f4b941 45%,#c9861f)}
+#cue.open{left:50%;right:auto;translate:-50% 0;bottom:calc(22px + env(safe-area-inset-bottom));white-space:nowrap;width:auto;min-height:36px}}
 </style>
 </head>
 <body>
