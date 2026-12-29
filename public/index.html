@@ -10,7 +10,7 @@
 <!-- Built on the GetLayers template "Laocoön" (portable HTML). The horse is replaced by a key ring modelled in code; the scene, orbit, shader and chapter motion are the template's. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Italiana&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Italiana&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
 <script type="importmap">
 {
   "imports": {
@@ -284,15 +284,22 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(min-width:1280px) and (min-aspect-ratio:13/10){.g1{--x:2.5vw;--y:80px;--w:30vw;--h:min(20vw,38vh)}.g2{--x:5vw;--y:52vh;--w:min(18vw,40vh);--h:45vh}.g3{--x:37vw;--y:88px;--w:min(25vw,54vh);--h:min(18vw,35vh)}
 #pics-3 .g1{--x:45vw;--y:80px;--w:26vw;--h:min(19vw,38vh)}#pics-3 .g2{--x:73vw;--y:calc(80px + 6vh);--w:25vw;--h:min(17vw,34vh)}#pics-3 .g3{--x:82.5vw;--y:72vh;--w:17vw;--h:26vh}
 #pics-4 .img-wrap{--w:min(16vw,29vh);--h:42vh}#pics-4 .g1{--x:7vw;--y:78px}#pics-4 .g2{--x:29vw;--y:calc(78px + 3vh)}#pics-4 .g3{--x:5vw;--y:55vh}}
-/* opening lettering: engraved capitals in the same gold as the keys */
+/* intro lettering: engraved capitals in the same gold as the keys */
 :root{--gold:linear-gradient(180deg,#ffeeb5 16%,#f4b941 38%,#bd7716 55%,#ffd672 63%,#d8932a 80%,#a5640f 94%)}
-#slide-1 #s1-title,#slide-1 #s1-words{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:700;letter-spacing:0;text-shadow:none;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 9px #06154acc)}
+#stage .title,#slide-1 #s1-words{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:700;letter-spacing:0;text-shadow:none;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 9px #06154acc)}
 #slide-1 #s1-title{font-size:min(10.6vw,8vh,76px);line-height:1.12}
 #slide-1 #s1-words{font-size:calc(var(--w1)*.86);line-height:1.24}
-#s1-title .ch,#s1-words span{padding-block:.12em;margin-block:-.12em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+#stage .ch,#s1-words span{padding-block:.12em;margin-block:-.12em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
 #s1-words span{width:max-content}
 @media(min-aspect-ratio:13/10){#slide-1 #s1-title{font-size:calc(var(--t)*.71);line-height:1.2}#slide-1 #s1-words{font-size:min(3.9vw,8.4vh)}}
 @media(min-width:1280px) and (min-aspect-ratio:13/10){#slide-1 #s1-words{font-size:min(70px,4.75vw,7.4vh)}}
+#stage .slide:not(#slide-1) .title{font-size:min(10.6vw,7.4vh,64px);line-height:1.15}
+#stage .slide:not(#slide-1) .copy,.ld-brand{font-family:Cinzel,"Trajan Pro",Georgia,serif;font-weight:500;letter-spacing:.2px}
+#stage .slide:not(#slide-1) .copy{font-size:15px;line-height:1.55;color:#fff}
+@media(min-width:1280px) and (min-aspect-ratio:13/10){#stage .slide:not(#slide-1) .title{font-size:min(84px,5.6vw,11.5vh)}#stage .slide:not(#slide-1) .copy{font-size:clamp(16px,1.12vw,22px);width:auto;max-width:29vw}#slide-3.col{width:auto;max-width:none}#stage #slide-3 .copy,#stage #slide-4 .copy{max-width:27vw}}
+@media(max-height:540px) and (max-width:1279px){#stage .slide:not(#slide-1) .copy{font-size:13px;line-height:1.45}}
+/* no dividing lines, their moving dots, or the progress marks on the right edge */
+.grid-v,.grid-h{display:none}
 </style>
 </head>
 <body>

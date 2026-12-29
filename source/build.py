@@ -105,7 +105,7 @@ listeners.add((scroll) => pictures.forEach(({ range, els }) => {
 
 /* ============================================================ grid dots + story dashes */''')
 r('Math.min(1.0, currentScroll / 0.28)','Math.min(1.0, orbit(currentScroll) / 0.28)')
-r('family=Italiana&','family=Cinzel:wght@700&family=Italiana&')
+r('family=Italiana&','family=Cinzel:wght@500;700&family=Italiana&')
 # phone menu
 cut('  <ol class="mp-list">','</nav>\n\n<script>','''  <ol class="mp-list">
     <li class="mp-item"><a class="mp-link" href="#slide-2" data-chapter="1"><span class="mp-label">College</span></a></li>
