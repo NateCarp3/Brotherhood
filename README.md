@@ -4,7 +4,7 @@ Open `index.html` in Chrome while online. It is one page; the logos are inside i
 
 ## Files
 - `index.html`: the full draft, for viewing on your computer. It is not uploaded to GitHub.
-- `public/index.html`: the version that goes online. It leaves out the watermarked festival photos until the photographer agrees, and asks search engines not to list it.
+- `public/index.html`: the version that goes online. It asks search engines not to list it while it is a draft.
 - `source/`: the parts it is built from. `after.html` holds the sections below the scroll story, `after.css` most colors and layout, `keys.js` the 3D gold keys. `build.py` holds the header, the story text, the menu and the scene colors. `laocoon-template.html` is the original GetLayers template (Laocoon).
 - `logo/`: the logo files. To use steel instead of gold in the footer, change `FINISH` in `build.py`.
 - `LAUNCH-CHECKLIST.md` and `photo-sources.md`: private notes, kept on your computer only.
