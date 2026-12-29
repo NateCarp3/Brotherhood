@@ -120,12 +120,11 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 #after .cr__label h3{font-size:clamp(23px,1.75vw,33px);line-height:1.2;margin-bottom:12px}#after .cr__label p{font-size:clamp(19px,1.35vw,25px);line-height:1.5}
 @media(max-width:1279px){#after .cr__labels{grid-template-columns:repeat(6,minmax(0,1fr))}.cr__label{grid-column:span 2}.cr__label:nth-child(n+4){grid-column:span 3}}
 @media(max-width:767px){#after .cr__labels{grid-template-columns:minmax(0,1fr);gap:24px}#after .cr__label:nth-child(n){grid-column:auto}}
-/* gold titles everywhere: the intro's gold on blue, a deeper shade of it on white so it stays readable. One gradient per line of text. */
-:root{--gold-deep:linear-gradient(180deg,#c8902a 14%,#a87212 36%,#7d4f08 54%,#b9811f 63%,#94610d 80%,#6f4506 94%)}
-#after h2,#after h3,.t b{background:var(--gold-deep) 0 0/100% 1.2em;-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.2em}
-#after :is(.fest,.join) :is(h2,h3){background-image:var(--gold);filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 7px #06154a99)}
+/* titles: blue on white sections, the intro's gold on blue sections. One gradient per line of text. */
+#after h2,#after h3,.t b{line-height:1.2em}
+#after :is(.fest,.join) :is(h2,h3){background:var(--gold) 0 0/100% 1.2em;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px #06154a) drop-shadow(0 2px 7px #06154a99)}
 #after .cr__label h3{line-height:1.2em}
-@media(forced-colors:active){#after h2,#after h3,.t b{background:none;color:CanvasText}}
+@media(forced-colors:active){#after :is(.fest,.join) :is(h2,h3){background:none;color:CanvasText}}
 /* festival photo stack (source/stack.js): a pile of prints you can throw, tap or watch */
 .fest{overflow:clip}.prints{min-width:0;padding:clamp(8px,2vw,28px)}
 .stack{position:relative;aspect-ratio:3/2;outline:none}
