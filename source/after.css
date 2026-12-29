@@ -159,3 +159,17 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(min-width:901px){.schol .two{grid-template-columns:1fr 1.1fr}}
 @media(min-width:768px) and (max-width:1199px){.hdr-brand span{display:none}}
 @media(min-width:768px) and (max-width:850px){.hdr-nav{gap:10px}.hdr-link{font-size:11.5px}}
+/* scroll note */
+#cue{position:fixed;z-index:4;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 18px;border:1px solid #f0b93a;border-radius:22px;background:#0a2168d9;color:#fff;font:700 14px/1.2 Cinzel,"Trajan Pro",Georgia,serif;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#cue.on{opacity:1;visibility:visible;pointer-events:auto}
+#cue svg{color:#ffd469;flex:none;animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+@media(hover:hover){#cue:hover{background:#0c2461}}
+@media(prefers-reduced-motion:reduce){#cue svg{animation:none}}
+@media(min-aspect-ratio:13/10){#cue.open{left:47%;bottom:2.4vh}}
+@media(min-width:1280px){#cue{font-size:16px;min-height:44px;padding:8px 22px}}
+/* tall screens: beside the three words, on the empty right side */
+@media(max-aspect-ratio:129/100){#cue.open{left:auto;right:20px;translate:none;bottom:calc(34px + env(safe-area-inset-bottom) + 1.3*var(--w1));white-space:normal;width:min-content;min-width:132px;text-align:left}}
+@media(max-width:600px){#cue:not(.open){min-height:34px;padding-block:4px;bottom:calc(5px + env(safe-area-inset-bottom))}}
+@media(min-width:601px) and (max-aspect-ratio:129/100){#cue.open{white-space:nowrap;width:auto;font-size:16px}}
+@media(max-height:540px) and (min-aspect-ratio:13/10){#cue{min-height:32px;padding-block:3px;bottom:5px}#cue:not(.open){left:67%}#cue.open{left:49%;bottom:8px}}

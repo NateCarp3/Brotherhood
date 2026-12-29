@@ -73,6 +73,7 @@ cut('    <main>','    </main>',f'''    <main>
         <h2 class="title" aria-label="Culture" data-lines="Culture"></h2>
         <p class="copy mw-copy mw-lg mw-none">Culture shapes our values, our hopes and the way we see the world. Every summer we celebrate it together on the riverfront.</p>
       </section>
+      <button type="button" id="cue"><span>Scroll down to explore</span><svg viewBox="0 0 16 20" width="14" height="18" aria-hidden="true"><path d="M8 1v17M1.5 11.5 8 18l6.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 ''')
 r('<canvas id="webgl" aria-hidden="true"></canvas>\n</div>','<canvas id="webgl" aria-hidden="true"></canvas>\n</div>\n'+read('after.html').replace('IMG/',P).replace('LOGO',logo))
 r('<div id="story">','<div id="story"><span id="top"></span>')
@@ -102,6 +103,24 @@ listeners.add((scroll) => pictures.forEach(({ range, els }) => {
   const here = isActive(scroll, range) && slidesOpen;
   els.forEach((e, i) => e.classList.toggle("on", here && scroll >= range[0] + i * PICTURE_STEP));
 }));
+
+/* ============================================================ scroll note: on the opening screen, and again whenever someone pauses in the intro */
+const cue = document.getElementById("cue"), cueText = cue.firstElementChild;
+let lastScroll = performance.now();
+window.addEventListener("scroll", () => { lastScroll = performance.now(); }, { passive: true });
+setInterval(() => {
+  const y = window.scrollY, s = y / storyMax(), opening = s < 0.02;
+  const show = slidesOpen && s < 1.02 && (opening || performance.now() - lastScroll > 2200);
+  if (show && !cue.classList.contains("on")) {
+    cue.classList.toggle("open", opening);
+    cueText.textContent = opening ? "Scroll down to explore" : "Keep scrolling";
+  }
+  cue.classList.toggle("on", show && cue.classList.contains("open") === opening);
+}, 150);
+cue.addEventListener("click", () => {
+  const next = NAV_TARGETS.find((t) => t > window.scrollY / storyMax() + 0.04);
+  if (next === undefined) goTo("#scholarship"); else lenis.scrollTo(storyMax() * next, { duration: 2.4 });
+});
 
 /* ============================================================ grid dots + story dashes */''')
 r('Math.min(1.0, currentScroll / 0.28)','Math.min(1.0, orbit(currentScroll) / 0.28)')
