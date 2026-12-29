@@ -174,11 +174,11 @@ r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
     // Wide screens: slide the picture sideways so the keys clear each chapter's text
     {
       const { open, coll, comm, cult } = weights(currentScroll), W = sizes.width, H = sizes.height;
-      const side = (-0.24 * coll + (W >= 1280 ? 0.2 : -0.24) * comm - 0.2 * cult) * (W >= 1024 ? framing.shiftX : 0);
+      const side = (W >= 1280 ? -0.35 * coll + 0.36 * comm - 0.31 * cult : -0.3 * coll - 0.3 * comm - 0.28 * cult) * (W >= 1024 ? framing.shiftX : 0);
       // Opening screen: make room for the group photo. Landscape moves the keys right; portrait fits them between title and photo.
       let zoom = 1, ox = side * W, oy = 0;
       if (open > 0) {
-        if (W / H >= 1.3) { ox -= (W >= 1280 ? 0.2 : 0.13) * W * open; if (W < 1280) zoom -= 0.16 * open; }
+        if (W / H >= 1.3) { ox -= (W >= 1280 ? 0.225 : W >= 1024 ? 0.15 : 0.13) * W * open; if (W < 1280) zoom -= 0.16 * open; }
         else {
           const top = titleEl.getBoundingClientRect().bottom, room = photoEl.offsetTop + photoEl.offsetHeight * 0.1 - top;
           const fit = Math.min(1, room * 0.94 / (0.46 * H));

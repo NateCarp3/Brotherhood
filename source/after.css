@@ -91,3 +91,7 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 @media(max-height:540px) and (max-width:1279px){#stage .slide:not(#slide-1) .copy{font-size:13px;line-height:1.45}}
 /* no dividing lines, their moving dots, or the progress marks on the right edge */
 .grid-v,.grid-h{display:none}
+/* wide desktop: the keys sit near the edge, so pictures and text spread into the freed space */
+@media(min-width:1280px) and (min-aspect-ratio:13/10){#pics-2 .g1{--w:33vw;--h:min(22vw,40vh)}#pics-2 .g3{--x:40vw;--w:min(28vw,58vh);--h:min(20vw,38vh)}
+#pics-3 .g1{--x:36vw;--w:30vw;--h:min(21vw,40vh)}#pics-3 .g2{--x:70vw;--w:28vw;--h:min(19vw,37vh)}#pics-3 .g3{--x:77vw;--y:62vh;--w:min(21vw,50vh);--h:35vh}
+#pics-4 .g2{--x:35vw}#stage #slide-3{left:38vw}#stage #slide-2 .copy,#stage #slide-3 .copy,#stage #slide-4 .copy{max-width:34vw}}
