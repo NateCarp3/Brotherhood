@@ -210,3 +210,9 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 #s1-words span{order:1}#s1-words span:nth-child(n+2){order:3}#s1-words span:nth-child(3){flex-basis:100%}
 #s1-words::before{content:"";order:2;width:.27em;height:.27em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffeeb5,#f4b941 45%,#c9861f)}
 #cue.open{left:50%;right:auto;translate:-50% 0;bottom:calc(22px + env(safe-area-inset-bottom));white-space:nowrap;width:auto;min-height:36px}}
+/* phones: words centered, and words and picture sit lower so the keys show in full */
+@media(max-width:600px) and (max-aspect-ratio:129/100){
+#slide-1 #s1-words{justify-content:center;margin-bottom:20px}#s1-words span:nth-child(3){text-align:center;width:100%}
+#cue.open{bottom:calc(10px + env(safe-area-inset-bottom))}
+#slide-1-img{bottom:calc(56px + env(safe-area-inset-bottom) + 2.14*var(--w1))}}
+@media(max-width:600px) and (max-aspect-ratio:129/100){#slide-1{left:0;width:100%;padding-inline:0}#slide-1 #s1-title,#slide-1 #s1-words{margin-inline:0;padding-inline:0;width:100%;max-width:none;text-align:center}}

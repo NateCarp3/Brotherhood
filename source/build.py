@@ -201,7 +201,7 @@ r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
       if (open > 0) {
         if (W / H >= 1.3) { ox -= (W >= 1280 ? 0.225 : W >= 1024 ? 0.15 : 0.13) * W * open; if (W < 1280) zoom -= 0.16 * open; }
         else {
-          const top = titleEl.getBoundingClientRect().bottom, room = photoEl.offsetTop + photoEl.offsetHeight * 0.1 - top;
+          const top = titleEl.getBoundingClientRect().bottom, room = photoEl.offsetTop + photoEl.offsetHeight * (W <= 600 ? 0.01 : 0.1) - top;
           const fit = Math.min(1, room * 0.94 / (0.46 * H));
           zoom -= (1 - fit) * open;
           oy += (H / 2 - 0.057 * H * fit - (top + room / 2)) * open;
