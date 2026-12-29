@@ -138,3 +138,14 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 .stack:focus-visible .stack-card[data-top] .stack-face{outline:3px solid #ffd469;outline-offset:4px}
 #after .prints .credit{margin-top:clamp(30px,3.4vw,52px);font-size:14px;text-align:center}
 @media(min-width:901px){.fest .two{grid-template-columns:1.2fr 1fr}}
+/* intro pictures as photo prints: the festival stack's white border, shadow and slight tilt in place of the faded edges */
+:root{--pf:clamp(4px,.6vw,11px);--print:0 14px 34px -10px #00000080,0 3px 8px -2px #00000040}
+#slide-1-img,.pics .img-wrap{-webkit-mask:none;mask:none}
+#slide-1-img .img-wrap,.pics .img-wrap{box-sizing:border-box;padding:var(--pf);background:#fff;border-radius:4px;box-shadow:var(--print);overflow:visible}
+#slide-1-img .img-wrap{transform:rotate(-1.4deg)}
+.pics .img-wrap{scale:.9}
+.pics .g1{rotate:-2.6deg}.pics .g2{rotate:2.2deg}.pics .g3{rotate:-1.8deg}#pics-3 .g1{rotate:2deg}#pics-3 .g2{rotate:-2.4deg}#pics-3 .g3{rotate:2.6deg}
+#slide-1-img .img-wrap img,.pics .img-wrap img{inset:var(--pf);width:calc(100% - 2*var(--pf));height:calc(100% - 2*var(--pf))}
+#slide-1-img .img-wrap{scale:.92}
+@media(max-aspect-ratio:129/100){#slide-1-img .img-wrap{scale:.9}}
+@media(max-height:540px) and (min-aspect-ratio:13/10){.pics .img-wrap{scale:.86;transform-origin:50% 20%}}
