@@ -223,6 +223,8 @@ r('    const phi = currentScroll * Math.PI * 2.0;','    camScroll += (orbit(curr
 r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img"),\n    chapters = [2, 3, 4].map((n) => ({ pics: [...document.querySelectorAll("#pics-" + n + " .img-wrap")], title: document.querySelector("#slide-" + n + " .title") }));\n  let camScroll = 0;')
 r('camera.position.lerp(targetPos, 0.025);','camera.position.copy(targetPos);')
 r('Math.sin(currentScroll * Math.PI)','Math.sin(camScroll * Math.PI)',2)
+# ---- "What we do" photo reel
+assert s.count('</body>')==1; s=s.replace('</body>','<script>\n'+read('reel.js')+'</script>\n</body>')
 (HERE.parent/'index.html').write_text(s,encoding='utf-8',newline='\n')
 
 # Online version: leaves out the watermarked festival photos and asks search engines to stay away.
