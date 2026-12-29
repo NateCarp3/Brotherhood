@@ -57,7 +57,7 @@ cut('    <main>','    </main>',f'''    <main>
         <p id="s1-words" class="copy gl-l"><span>College</span> <span>Culture</span> <span>Community</span></p>
       </section>
       <figure id="slide-1-img"><div class="img-wrap"><img alt="Group portrait of the Burlington Brotherhood: fourteen men in suits, six seated and eight standing" decoding="async" src="{P}BB_FormalGroup.jpg"></div></figure>
-      <figure id="slide-2-img"><div class="img-wrap"><img alt="A man in a suit speaking with a group of boys" decoding="async" src="{P}summit.jpg"></div></figure>
+      <figure id="slide-2-img"><div class="img-wrap g1"><img alt="Graduates in red caps and gowns on stage" decoding="async" src="{P}scholarships.jpg"></div><div class="img-wrap g2"><img alt="Smiling young man in glasses, a dark jacket and a bow tie" decoding="async" src="{P}1151.jpeg"></div><div class="img-wrap g3"><img alt="Graduate in a blue cap and gown with a man in a suit beside him" decoding="async" src="{P}mentoring.jpg"></div></figure>
       <section id="slide-2" class="slide s-full">
         <h2 id="s2-title" class="title gl-l" aria-label="College" data-lines="College"></h2>
         <p id="s2-copy" class="copy gl-l mw-copy s2-copy mw-lg col">A college education opens doors that would otherwise stay closed. Our scholarship program helps young people walk through them.</p>
@@ -144,7 +144,8 @@ r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
       const near = (c) => { const d = Math.max(0, 1 - Math.abs(currentScroll - c) / 0.17); return d * d * (3 - 2 * d); };
       const side = (-0.24 * near(0.34) + (sizes.width >= 1280 ? 0.2 : -0.24) * near(0.62) - 0.2 * Math.max(near(0.94), currentScroll > 0.94 ? 1 : 0)) * (sizes.width >= 1024 ? framing.shiftX : 0);
       // Opening screen: make room for the group photo. Landscape moves the keys right; portrait fits them between title and photo.
-      const open = near(0), W = sizes.width, H = sizes.height;
+      // College does the same for its three pictures.
+      const open = near(0), coll = near(0.34), W = sizes.width, H = sizes.height;
       let zoom = 1, ox = side * W, oy = 0;
       if (open > 0) {
         if (W / H >= 1.3) { ox -= (W >= 1280 ? 0.2 : 0.13) * W * open; if (W < 1280) zoom = 1 - 0.16 * open; }
@@ -154,6 +155,14 @@ r('    camera.lookAt(targetLookAt);\n','''    camera.lookAt(targetLookAt);
           zoom = 1 - (1 - fit) * open;
           oy = (H / 2 - 0.057 * H * fit - (top + room / 2)) * open;
         }
+      }
+      if (coll > 0) {
+        if (W / H < 1.3) {
+          const top = collEl.offsetTop + collEl.offsetHeight, room = collTitle.getBoundingClientRect().top - top;
+          const fit = Math.min(1, room * 0.94 / (0.52 * H));
+          zoom = 1 - (1 - fit) * coll;
+          oy = (H / 2 - 0.057 * H * fit - (top + room / 2)) * coll;
+        } else if (W < 1024) ox -= 0.2 * W * coll;
       }
       camera.zoom = zoom;
       camera.setViewOffset(W, H, ox, oy, W, H);
@@ -179,7 +188,7 @@ r('new THREE.DirectionalLight("#e3f2ff", 10.0)','new THREE.DirectionalLight("#ff
 r('  current += (target - current) * 0.025;','  const tn = performance.now(), dt = Math.min(1, (tn - lastTick) / 1000); lastTick = tn;\n  current += (target - current) * (1 - Math.pow(0.975, dt * 60));')
 r('let target = 0, current = 0;','let target = 0, current = 0, lastTick = performance.now();')
 r('    const phi = currentScroll * Math.PI * 2.0;','    camScroll += (currentScroll - camScroll) * (1 - Math.pow(0.975, Math.min(1, deltaTime) * 60));\n    const phi = camScroll * Math.PI * 2.0;')
-r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img");\n  let camScroll = 0;')
+r('  let modelInScene = false;','  let modelInScene = false;\n  const titleEl = document.getElementById("s1-title"), photoEl = document.getElementById("slide-1-img"),\n    collEl = document.getElementById("slide-2-img"), collTitle = document.getElementById("s2-title");\n  let camScroll = 0;')
 r('camera.position.lerp(targetPos, 0.025);','camera.position.copy(targetPos);')
 r('Math.sin(currentScroll * Math.PI)','Math.sin(camScroll * Math.PI)',2)
 (HERE.parent/'index.html').write_text(s,encoding='utf-8',newline='\n')
