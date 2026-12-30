@@ -235,3 +235,6 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 /* landed keys on phones (drawLanded in build.py); live blurs over a moving picture are what phones struggle with most */
 #key-slot{position:relative}#key-slot canvas{position:absolute;left:0;top:-28px;width:100%;height:calc(100% + 56px);visibility:hidden;pointer-events:none}
 @media(max-width:600px){.cr__blur{display:none}}
+/* phones: "Who we are" centered */
+@media(max-width:600px) and (max-aspect-ratio:129/100){#about,#about :is(h2,h3,p){text-align:center;text-wrap:balance}#about :is(p,h2,h3){margin-inline:auto}#about .three svg{display:block;margin-inline:auto}}
+@media(max-width:600px) and (max-aspect-ratio:129/100){#about .two p:not(.lead){text-wrap:pretty}}
