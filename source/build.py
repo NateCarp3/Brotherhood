@@ -364,6 +364,8 @@ r('    keyLight.shadow.mapSize.width = 2048;\n    keyLight.shadow.mapSize.height
 
 r('    return { bgMaterial, bgGeometry };','    return { bgMaterial, bgGeometry, bgMesh };')
 
+r('if (show && !cue.classList.contains("on")) cue.classList.toggle("open", opening);','if (show && !cue.classList.contains("on")) { cue.classList.toggle("open", opening); cue.dataset.page = s < 0.4175 ? 2 : s < 0.7075 ? 3 : 4; }')
+
 # ---- one fixed page length on phones: some iPhone browsers (Edge among them) resize the page when their bars slide in or
 # out, and there even svh and lvh change, so the intro changed length and everything below it leapt. Touch devices measure
 # the units once and keep them until the screen is turned. Everyone else falls through to the normal units.

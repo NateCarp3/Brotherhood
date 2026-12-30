@@ -238,3 +238,24 @@ dl{margin-top:32px;border-top:1px solid #ffffff80}dl div{display:grid;grid-templ
 /* phones: "Who we are" centered */
 @media(max-width:600px) and (max-aspect-ratio:129/100){#about,#about :is(h2,h3,p){text-align:center;text-wrap:balance}#about :is(p,h2,h3){margin-inline:auto}#about .three svg{display:block;margin-inline:auto}}
 @media(max-width:600px) and (max-aspect-ratio:129/100){#about .two p:not(.lead){text-wrap:pretty}}
+/* computers: intro titles and text centered in the open space of each page (Nathan, 2026-12-30). --mid = middle of that space */
+@media(min-width:1280px) and (min-aspect-ratio:13/10){
+#stage{--mid:46vw;--pw:min(calc(52vw - 130px),900px,calc((96vh - 110px - var(--t)*1.05)/.67));--ph:calc(var(--pw)*.67);--pt:max(calc(110px + var(--t)*.95),calc(58vh - var(--ph)/2));--side:calc(71vw - var(--pw)*.96)}
+#stage #slide-3{--mid:50vw}#stage #slide-4{--mid:43.5vw}
+#stage .slide:not(#slide-1){left:calc(var(--mid) - 19vw);right:auto;width:38vw;padding-inline:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center}
+#stage .slide:not(#slide-1) :is(.title,.copy){margin-inline:0;padding-inline:0;text-align:center;white-space:normal;text-wrap:balance}
+#stage .slide:not(#slide-1) .title{white-space:nowrap}
+#stage #slide-1{left:0;right:auto;width:calc(71vw - var(--pw)*.04 + 24px);padding-inline:0}
+#stage #slide-1 #s1-title{margin-inline:0;padding-inline:0;width:100%;text-align:center}
+#stage #slide-1 #s1-words{position:absolute;left:0;width:var(--side);top:calc(var(--pt) + var(--ph)/2 - 110px);translate:0 -50%;margin:0;padding:0;display:block;text-align:center}
+#stage #cue[data-page="3"]{--mid:50vw}#stage #cue[data-page="4"]{--mid:43.5vw}#stage #cue:not(.open){left:var(--mid)}
+#stage #s1-words::before{display:none}#stage #s1-words span{margin-inline:auto}}
+/* the same for smaller computer windows and tablets held sideways, where the pictures sit above the text */
+@media(min-width:1000px) and (max-width:1279px) and (min-height:640px) and (min-aspect-ratio:13/10){
+#stage .slide:not(#slide-1){left:0;right:auto;width:60vw;padding-inline:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;text-align:center}
+#stage .slide:not(#slide-1) :is(.title,.copy){margin-inline:0;padding-inline:0;text-align:center;text-wrap:balance}
+#stage #cue:not(.open){left:30vw}#stage #cue.open{left:43.5vw}
+#stage #slide-1{left:0;width:87vw;padding-inline:0}#stage #slide-1 #s1-title{margin-inline:0;padding-inline:0;width:100%;text-align:center}
+#stage #slide-1 #s1-title{width:72vw}
+#stage #slide-1 #s1-words{position:absolute;left:0;bottom:44px;width:100%;margin:0;padding:0;display:flex;flex-wrap:nowrap;justify-content:center;column-gap:1.6vw;font-size:3vw}
+#stage #s1-words::before{display:none}#stage #s1-words span{flex:none}}
